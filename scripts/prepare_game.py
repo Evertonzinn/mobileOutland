@@ -65,7 +65,7 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');dirty=true", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');dirty=true")
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');saveClock=0;", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');saveClock=0;")
         text = replace_once(text, "One World Software · protótipo independente", "One World Software · Android Alpha")
-        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.12 · Stronghold · jogo offline")
+        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.13 · Stronghold · jogo offline")
         text = replace_once(text, "Diagnóstico [F3]", "Diagnóstico de desempenho")
         text = replace_once(text, "O progresso é local a este navegador e origem. Limpar os dados do site pode apagar a jornada.", "A jornada está armazenada neste aparelho. Exporte seu save antes de desinstalar ou limpar os dados do aplicativo.")
         text = replace_once(text, "Progresso salvo neste navegador.", "Progresso salvo neste aparelho.")
@@ -105,7 +105,7 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "function sound(kind){mobileFeedback(kind);try{soundCtx||=new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{});let t=soundCtx.currentTime,o=soundCtx.createOscillator(),g=soundCtx.createGain();o.type=kind==='hit'||kind==='hoof'?'triangle':'sine';o.frequency.setValueAtTime(kind==='hoof'?95:kind==='hit'?145:kind==='hurt'?85:310,t);o.frequency.exponentialRampToValueAtTime(kind==='hoof'?40:kind==='hit'?45:kind==='hurt'?35:95,t+.12);g.gain.setValueAtTime(kind==='hoof'?.035:.065,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(soundCtx.destination);o.start(t);o.stop(t+.16)}catch{}}", "function sound(kind){mobileFeedback(kind);mobileAudio.combat(kind);}")
         text = replace_once(text, "mobileFeedback('gather');save(true);return true}", "mobileFeedback('gather');mobileAudio.cue(id==='wood'?'wood':id==='stone'?'stone':'leaf');save(true);return true}")
         text = replace_once(text, "if(background){mobileLastRender=mobileNextRender=0;requestAnimationFrame(loop);return;}", "if(background){mobileAudio.quiet();mobileLastRender=mobileNextRender=0;requestAnimationFrame(loop);return;}")
-        text = replace_once(text, "mobileLastMode=mode;frameGovernor.reset();", "mobileLastMode=mode;if(mode!=='play')mobileAudio.quiet();frameGovernor.reset();")
+        text = replace_once(text, "mobileLastMode=mode;frameGovernor.reset();", "mobileLastMode=mode;if(mode!=='play')mobileAudio.quiet(false);frameGovernor.reset();")
         text = replace_once(text, "if(playing)update(dt);", "if(playing){update(dt);mobileAudio.tick(t);}")
         text = replace_once(text, "meter.begin();frame++;render();", "meter.begin();frame++;render();mobileReady();")
         text = replace_once(text, "window.__outlandMobileBackground=!active;if(!active)mobileControlLayout.close();", "window.__outlandMobileBackground=!active;if(!active){mobileControlLayout.close();mobileAudio.quiet();}")
@@ -131,10 +131,19 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "const {daylight,fog,sunWarm,sunEnergy,lightDir:sunDir,exposure}=lighting,far=presets[quality].far;", "if(quality!=='potato'&&mobilePreferences.power()!=='economy'&&!interior)atmosphere.mist*=1+.15*lighting.sunWarm+.10*lighting.storm;const {daylight,fog,sunWarm,sunEnergy,lightDir:sunDir,exposure}=lighting,far=presets[quality].far;")
         # POLISH-M01: save integrity and cosmetic isolation.
         text = replace_once(text, "toast(i.name+' utilizado.');if(mode==='inventory')", "toast(i.name+' utilizado.');save(true);if(mode==='inventory')")
-        text = replace_once(text, "OUTLAND 0.21.0-dev.2 · WebGL 1", "OUTLAND 0.21.0-alpha-mobile.12 · WebGL 1")
+        text = replace_once(text, "OUTLAND 0.21.0-dev.2 · WebGL 1", "OUTLAND 0.21.0-alpha-mobile.13 · WebGL 1")
         text = replace_once(text, "environmentFX.burst('gather',e.x,ground(e.x,e.z)+.35,e.z,id);", "mobileSafeBurst('gather',e.x,ground(e.x,e.z)+.35,e.z,id);")
         text = replace_once(text, "environmentFX.burst('build',x,ground(x,z)+.12,z);", "mobileSafeBurst('build',x,ground(x,z)+.12,z);")
         text = replace_once(text, "environmentFX.burst('land',player.x,player.y+.06,player.z);", "mobileSafeBurst('land',player.x,player.y+.06,player.z);")
+        # AUDIO-M01: successful interactions only; no changes to gameplay.
+        text = replace_once(text, "toast(tavernOpen?'Estalagem aberta':'Estalagem fechada');save(true);return true}", "toast(tavernOpen?'Estalagem aberta':'Estalagem fechada');save(true);mobileAudio.cue('door');return true}")
+        text = replace_once(text, "toast(b.open?'Portão aberto.':'Portão fechado.');return true}", "toast(b.open?'Portão aberto.':'Portão fechado.');mobileAudio.cue('door');return true}")
+        text = replace_once(text, "toast((r.qty||1)+' × '+ITEMS[id].name+' fabricado.');save(true);", "toast((r.qty||1)+' × '+ITEMS[id].name+' fabricado.');save(true);mobileAudio.cue('craft');")
+        text = replace_once(text, "toast(equippedArmor?ITEMS[id].name+' equipada.':'Armadura removida.');save(true);", "toast(equippedArmor?ITEMS[id].name+' equipada.':'Armadura removida.');save(true);mobileAudio.cue('equip');")
+        text = replace_once(text, "toast('Estrutura reposicionada.');return true}", "toast('Estrutura reposicionada.');mobileAudio.cue('build');return true}")
+        text = replace_once(text, "toast(i.name+' utilizado.');save(true);if(mode==='inventory')", "toast(i.name+' utilizado.');save(true);mobileAudio.cue(i.hp?'bandage':i.food?'eat':'drink');if(mode==='inventory')")
+        text = replace_once(text, "mobileSafeBurst('build',x,ground(x,z)+.12,z);save(true);", "mobileSafeBurst('build',x,ground(x,z)+.12,z);save(true);mobileAudio.cue('build');")
+        text = replace_once(text, "if(!fxWasGrounded&&player.grounded&&fxLandingSpeed< -3)mobileSafeBurst('land',player.x,player.y+.06,player.z);", "if(!fxWasGrounded&&player.grounded&&fxLandingSpeed< -3){mobileSafeBurst('land',player.x,player.y+.06,player.z);mobileAudio.cue('land');}")
         runtime.write_text(text, encoding="utf-8")
         shader_path = engine / "engine/materials/terrain.glsl"
         shader_text = shader_path.read_text(encoding="utf-8")
@@ -165,6 +174,7 @@ window.__outlandMobileBack = function(){
         fx_text = replace_once(fx_text, "stats:()=>({active:active.length,", "stats:()=>({bursts:burstCount,active:active.length,")
         fx_path.write_text(fx_text, encoding="utf-8")
         run("node", str(ROOT / "tests/mobile-environment.cjs"), str(fx_path))
+        run("node", str(ROOT / "tests/mobile-audio.cjs"), str(ROOT / "mobile/audio.js"))
         run("node", str(ROOT / "tests/mobile-scope.cjs"), str(runtime))
         shell = engine / "game/shell.html"
         html = shell.read_text(encoding="utf-8")
@@ -206,7 +216,7 @@ window.__outlandMobileBack = function(){
         (args.output / "index.html").write_bytes(payload)
         (args.output / "engine-build.json").write_text(json.dumps({
             "commit": commit, "html_sha256": hashlib.sha256(payload).hexdigest(),
-            "mission": LOCK["mission"], "mobile_adapter": 12, "mobile_ui": "M02.01-M02.08", "mobile_polish": "M03.01-M03.08", "mobile_version": "0.21.0-alpha-mobile.12", "mobile_crafting": "M04.01-M04.06", "mobile_graphics": "GFX-M01+ENV-M01+POLISH-M01"
+            "mission": LOCK["mission"], "mobile_adapter": 13, "mobile_ui": "M02.01-M02.08", "mobile_polish": "M03.01-M03.08", "mobile_version": "0.21.0-alpha-mobile.13", "mobile_crafting": "M04.01-M04.06", "mobile_graphics": "GFX-M01+ENV-M01+POLISH-M01", "mobile_audio": "AUDIO-M01"
         }, indent=2) + "\n", encoding="utf-8")
         print("Android offline engine:", commit, len(payload), "bytes")
 

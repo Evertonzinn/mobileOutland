@@ -20,8 +20,8 @@ android {
         applicationId 'com.oneworldsoftware.outland'
         minSdk 26
         targetSdk 35
-        versionCode 12
-        versionName '0.21.0-alpha-mobile.12'
+        versionCode 13
+        versionName '0.21.0-alpha-mobile.13'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -35,7 +35,7 @@ tasks.register('prepareGame', Exec) {
     workingDir rootProject.projectDir
     commandLine 'python3', 'scripts/prepare_game.py', '--output',
         layout.buildDirectory.dir('generated/outlandAssets').get().asFile.absolutePath
-    inputs.files(rootProject.file('engine.lock.json'), rootProject.file('scripts/prepare_game.py'), rootProject.file('mobile/ui.css'), rootProject.file('mobile/preferences.js'), rootProject.file('mobile/performance.js'), rootProject.file('mobile/control-layout.js'), rootProject.file('tests/mobile-scope.cjs'), rootProject.file('tests/mobile-environment.cjs'), rootProject.file('mobile/audio.js'), rootProject.file('mobile/diagnostics.js'), rootProject.file('mobile/item-icons.js'), rootProject.file('mobile/craft-menu.js'), rootProject.file('mobile/inventory.js'), rootProject.file('mobile/property-menu.js'))
+    inputs.files(rootProject.file('engine.lock.json'), rootProject.file('scripts/prepare_game.py'), rootProject.file('mobile/ui.css'), rootProject.file('mobile/preferences.js'), rootProject.file('mobile/performance.js'), rootProject.file('mobile/control-layout.js'), rootProject.file('tests/mobile-scope.cjs'), rootProject.file('tests/mobile-environment.cjs'), rootProject.file('tests/mobile-audio.cjs'), rootProject.file('mobile/audio.js'), rootProject.file('mobile/diagnostics.js'), rootProject.file('mobile/item-icons.js'), rootProject.file('mobile/craft-menu.js'), rootProject.file('mobile/inventory.js'), rootProject.file('mobile/property-menu.js'))
     outputs.dir(layout.buildDirectory.dir('generated/outlandAssets'))
 }
 tasks.named('preBuild').configure { dependsOn tasks.named('prepareGame') }

@@ -49,3 +49,7 @@ Adds bounded cosmetic bursts on successful collection/construction and landing, 
 ## POLISH-M01 — Consolidation (mobile.12 experimental)
 
 Offline SVG icons for existing items, inventory sorting/recipe details, immediate consumable save, cosmetic failure isolation, loading overlay optimization and diagnostic version consistency. Independent GLB packs and concept mockups are not integrated. See [POLISH-M01](docs/POLISH-M01.md).
+
+## AUDIO-M01 — Dynamic soundscape (mobile.13 experimental)
+
+Procedural offline surface footsteps, region/interior ambience, door/build/craft/equipment/consumable/landing cues, menu sound and lifecycle fixes. Existing combat and ambient audio retained. See [AUDIO-M01](docs/AUDIO-M01.md).
