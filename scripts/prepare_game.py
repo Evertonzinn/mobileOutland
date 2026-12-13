@@ -65,7 +65,7 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');dirty=true", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');dirty=true")
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');saveClock=0;", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');saveClock=0;")
         text = replace_once(text, "One World Software · protótipo independente", "One World Software · Android Alpha")
-        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.9 · Stronghold · jogo offline")
+        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.10 · Stronghold · jogo offline")
         text = replace_once(text, "Diagnóstico [F3]", "Diagnóstico de desempenho")
         text = replace_once(text, "O progresso é local a este navegador e origem. Limpar os dados do site pode apagar a jornada.", "A jornada está armazenada neste aparelho. Exporte seu save antes de desinstalar ou limpar os dados do aplicativo.")
         text = replace_once(text, "Progresso salvo neste navegador.", "Progresso salvo neste aparelho.")
@@ -120,7 +120,28 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "$('#buildTitle').textContent=ITEMS[p.id].name+' · '+(p.moveId?'Reposicionamento':count(p.id)+' disponíveis');", "$('#buildTitle').textContent=ITEMS[p.id].name+' · '+(p.moveId?'Reposicionamento':count(p.id)+' na bolsa');")
         text = replace_once(text, "'Local válido · toque no chão para mover'", "'Local válido · confirme para construir ou mover'")
         text = replace_once(text, "mobileControlLayout.init();", "mobileControlLayout.init();document.getElementById('buildCatalog').onclick=()=>{if(mode==='play'&&placement)showPanel('craft');};")
+        # GFX-M01: Android-only material and water refinement on the locked upstream.
+        text = replace_once(text, "gl.uniform1f(U.uWaterQuality,quality==='ultra'?2:quality==='high'?1:0);", "const enhancedMobile=quality==='mobile'&&mobilePreferences.get().power!=='economy';gl.uniform1f(U.uWaterQuality,quality==='ultra'?2:quality==='high'||quality==='medium'?1:enhancedMobile?.75:0);")
+        text = replace_once(text, "gl.uniform1f(U.uDetail,normalReady?(quality==='ultra'||quality==='high'?2:quality==='medium'?1:0):0);", "gl.uniform1f(U.uDetail,normalReady?(quality==='ultra'||quality==='high'?2:quality==='medium'?1:enhancedMobile?.75:0):0);")
         runtime.write_text(text, encoding="utf-8")
+        shader_path = engine / "engine/materials/terrain.glsl"
+        shader_text = shader_path.read_text(encoding="utf-8")
+        shader_text = replace_once(shader_text, "if(uDetail>.5&&vDist<42.){\n     vec3 nm=normalTile(pg,vec2(0.,0.))*weights.x+\n       normalTile(pd,vec2(1.,0.))*weights.y+normalTile(pr,vec2(0.,1.))*weights.z;\n     float strength=dot(weights,vec3(.84,1.10,1.36))*(1.-smoothstep(12.,42.,vDist));\n     n=bump(n,nm,strength*mix(1.,.42,snow),vec3(1.,0.,0.));\n   }", "if(uDetail>.5&&uDetail<.9&&vDist<20.){\n     // One normal sample on the dominant surface. Fade near blends to hide seams.\n     float dominant=max(weights.x,max(weights.y,weights.z));\n     vec3 nm;\n     if(weights.x>=weights.y&&weights.x>=weights.z)nm=normalTile(pg,vec2(0.,0.));\n     else if(weights.y>=weights.z)nm=normalTile(pd,vec2(1.,0.));\n     else nm=normalTile(pr,vec2(0.,1.));\n     float strength=.92*smoothstep(.50,.85,dominant)*(1.-smoothstep(5.,20.,vDist));\n     n=bump(n,nm,strength*mix(1.,.42,snow),vec3(1.,0.,0.));\n   }else if(uDetail>=.9&&vDist<42.){\n     vec3 nm=normalTile(pg,vec2(0.,0.))*weights.x+\n       normalTile(pd,vec2(1.,0.))*weights.y+normalTile(pr,vec2(0.,1.))*weights.z;\n     float strength=dot(weights,vec3(.84,1.10,1.36))*(1.-smoothstep(12.,42.,vDist));\n     n=bump(n,nm,strength*mix(1.,.42,snow),vec3(1.,0.,0.));\n   }")
+        shader_path.write_text(shader_text, encoding="utf-8")
+        shader_path = engine / "engine/materials/architecture.glsl"
+        shader_text = shader_path.read_text(encoding="utf-8")
+        shader_text = replace_once(shader_text, "if(uDetail>1.5&&vDist<25.){", "if(uDetail>.5&&vDist<(uDetail>1.5?25.:12.)){")
+        shader_text = replace_once(shader_text, "float strength=(timber?.85:stone?1.08:.64)*(1.-smoothstep(7.,25.,vDist));", "float strength=(timber?.85:stone?1.08:.64)*(1.-smoothstep(uDetail>1.5?7.:3.,uDetail>1.5?25.:12.,vDist))*(uDetail>1.5?1.:.72);")
+        shader_path.write_text(shader_text, encoding="utf-8")
+        shader_path = engine / "engine/materials/water.glsl"
+        shader_text = shader_path.read_text(encoding="utf-8")
+        shader_text = replace_once(shader_text, "float detail=1.-smoothstep(18.,70.,vDist);", "float detail=1.-smoothstep(uWaterQuality<.9?8.:18.,uWaterQuality<.9?28.:70.,vDist);")
+        shader_path.write_text(shader_text, encoding="utf-8")
+        shader_path = engine / "engine/shaders/world.frag.glsl"
+        shader_text = shader_path.read_text(encoding="utf-8")
+        shader_text = replace_once(shader_text, "if(uDetail>1.5&&vDist<12.){vec2 atlasUV=", "if(uDetail>.5&&vDist<(uDetail>1.5?12.:7.)){vec2 atlasUV=")
+        shader_text = replace_once(shader_text, "str*(1.-smoothstep(5.,12.,vDist))", "str*(1.-smoothstep(uDetail>1.5?5.:2.,uDetail>1.5?12.:7.,vDist))*(uDetail>1.5?1.:.58)")
+        shader_path.write_text(shader_text, encoding="utf-8")
         run("node", str(ROOT / "tests/mobile-scope.cjs"), str(runtime))
         shell = engine / "game/shell.html"
         html = shell.read_text(encoding="utf-8")
@@ -162,7 +183,7 @@ window.__outlandMobileBack = function(){
         (args.output / "index.html").write_bytes(payload)
         (args.output / "engine-build.json").write_text(json.dumps({
             "commit": commit, "html_sha256": hashlib.sha256(payload).hexdigest(),
-            "mission": LOCK["mission"], "mobile_adapter": 9, "mobile_ui": "M02.01-M02.08", "mobile_polish": "M03.01-M03.08", "mobile_version": "0.21.0-alpha-mobile.9", "mobile_crafting": "M04.01-M04.06"
+            "mission": LOCK["mission"], "mobile_adapter": 10, "mobile_ui": "M02.01-M02.08", "mobile_polish": "M03.01-M03.08", "mobile_version": "0.21.0-alpha-mobile.10", "mobile_crafting": "M04.01-M04.06", "mobile_graphics": "GFX-M01"
         }, indent=2) + "\n", encoding="utf-8")
         print("Android offline engine:", commit, len(payload), "bytes")
 

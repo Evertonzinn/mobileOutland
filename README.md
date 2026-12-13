@@ -37,3 +37,7 @@ Menu mobile organizado em sete categorias, busca sem acentos, filtro de receitas
 
 ## M04.02–M04.06 — Survival Experience
 Bolsa categorizada, busca e filtro de itens em estoque, seis atalhos configuráveis, acesso ao catálogo durante a prévia, abas de trabalhadores/guardas/defesa e compra/venda. As funções originais de inventário, construção e comércio continuam responsáveis pelas validações. Versão mobile.9. Consulte [M04](docs/M04.md).
+
+## GFX-M01 — Mobile material refinement (mobile.10 experimental)
+
+Android-only shader adaptations on the unchanged engine lock: close terrain normal detail (one dominant texture sample in Mobile), near architecture and clothing relief, and nearby water ripples/caustics. Economy and Potato retain their lightweight paths. Real shadow maps remain on Medium/High/Ultra. No new assets or gameplay changes. See [GFX-M01](docs/GFX-M01.md). Build and real-device visual/performance validation pending.
