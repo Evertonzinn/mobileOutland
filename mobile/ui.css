@@ -114,3 +114,12 @@ body.touchmode[data-control-size=large]{--m-key:clamp(44px,14.5vh,62px);--m-joy:
 .touchmode .mobile-settings .mobile-check{flex-direction:row;align-items:center;min-height:44px;gap:10px;}
 .touchmode .mobile-check input{width:22px;height:22px;accent-color:#d5ad70;}
 .touchmode #mobile-recover{min-height:44px;text-align:center;margin:8px auto;}
+
+/* M03.02: short opacity feedback only; no continuous animation or expensive filter. */
+.touchmode #overlay.show .panel{animation:mobile-panel-in 140ms ease-out both;}
+@keyframes mobile-panel-in{from{opacity:.4}to{opacity:1}}
+.touchmode .action,.touchmode .tool,.touchmode .slot{transition:background-color 90ms,border-color 90ms;}
+.touchmode .tool:active,.touchmode .slot:active{background:#6c593c;color:#fff2d1;border-color:#e4c487;}
+.touchmode .action:focus-visible,.touchmode .tool:focus-visible,.touchmode .slot:focus-visible{outline:2px solid #ffe1a6;outline-offset:1px;}
+.touchmode .menuActions button:active{filter:none;outline:1px solid #e3c28b;}
+@media(prefers-reduced-motion:reduce){.touchmode #overlay.show .panel{animation:none}.touchmode .action,.touchmode .tool,.touchmode .slot,.touchmode .track i{transition:none}}

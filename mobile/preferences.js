@@ -1,6 +1,6 @@
 // M02 Android-only preferences. Separate from the upstream v1 save.
 const mobilePreferences=(()=>{
- const key='outland.mobile.settings.v1',defaults={size:'normal',opacity:'normal',sensitivity:'normal',preset:'mobile',adaptive:true,power:'balanced'};
+ const key='outland.mobile.settings.v1',defaults={size:'normal',opacity:'normal',sensitivity:'normal',preset:'mobile',adaptive:true,power:'balanced',haptics:true};
  const allowed={size:['small','normal','large'],opacity:['low','normal','high'],sensitivity:['slow','normal','fast'],preset:['potato','mobile','medium','high','ultra'],power:['economy','balanced','performance']};
  let value={...defaults};
  try{
@@ -8,6 +8,7 @@ const mobilePreferences=(()=>{
    if(stored&&typeof stored==='object'){
      for(const k of Object.keys(allowed))if(allowed[k].includes(stored[k]))value[k]=stored[k];
      if(typeof stored.adaptive==='boolean')value.adaptive=stored.adaptive;
+     if(typeof stored.haptics==='boolean')value.haptics=stored.haptics;
    }
  }catch{}
  let safe=false;
@@ -22,6 +23,7 @@ const mobilePreferences=(()=>{
  function set(next){
    for(const k of Object.keys(allowed))if(allowed[k].includes(next[k]))value[k]=next[k];
    if(typeof next.adaptive==='boolean')value.adaptive=next.adaptive;
+   if(typeof next.haptics==='boolean')value.haptics=next.haptics;
    apply();return persist();
  }
  function reset(){value={...defaults};apply();return persist();}
@@ -41,14 +43,14 @@ function mobileSettingsPanel(p){
  '<label>Sensibilidade da câmera<select id="mobile-sensitivity">'+options([['slow','Baixa'],['normal','Normal'],['fast','Alta']],current.sensitivity)+'</select></label>'+
  '<label>Qualidade inicial<select id="mobile-preset">'+options([['potato','Potato'],['mobile','Mobile (recomendado)'],['medium','Medium'],['high','High'],['ultra','Ultra']],current.preset)+'</select></label>'+
  '<label>Consumo de energia<select id="mobile-power">'+options([['economy','Econômico · até 30 FPS'],['balanced','Equilibrado · até 30 FPS'],['performance','Desempenho · até 60 FPS']],current.power)+'</select></label>'+
- '<label class="mobile-check"><input id="mobile-adaptive" type="checkbox"'+(current.adaptive?' checked':'')+'> Ajustar gráficos automaticamente</label></div>'+
+ '<label class="mobile-check"><input id="mobile-adaptive" type="checkbox"'+(current.adaptive?' checked':'')+'> Ajustar gráficos automaticamente</label><label class="mobile-check"><input id="mobile-haptics" type="checkbox"'+(current.haptics?' checked':'')+'> Vibração de combate e coleta</label></div>'+
  '<p class="fine">O ajuste automático pode reduzir a qualidade quando o desempenho estiver baixo. High e Ultra exigem GPU compatível. O perfil econômico reduz a resolução máxima. Alterações não modificam a jornada.</p>'+
  '<div class="menuActions"><button class="primary" id="mobile-apply">Aplicar</button><button class="secondary" id="mobile-defaults">Restaurar padrão</button></div>';
  const el=id=>document.getElementById(id);
  const goBack=()=>showPanel('pause');
  el('mobile-settings-back').onclick=goBack;
  el('mobile-apply').onclick=()=>{
-   const ok=mobilePreferences.set({size:el('mobile-size').value,opacity:el('mobile-opacity').value,sensitivity:el('mobile-sensitivity').value,preset:el('mobile-preset').value,power:el('mobile-power').value,adaptive:el('mobile-adaptive').checked});
+   const ok=mobilePreferences.set({size:el('mobile-size').value,opacity:el('mobile-opacity').value,sensitivity:el('mobile-sensitivity').value,preset:el('mobile-preset').value,power:el('mobile-power').value,adaptive:el('mobile-adaptive').checked,haptics:el('mobile-haptics').checked});
    mobileApplyPreferences();
    if(!ok)alert('Configurações aplicadas, mas não foi possível persistir no aparelho.');
    goBack();
@@ -62,7 +64,7 @@ function mobileApplyPreferences(){
  quality=mobilePreferences.get().preset;
  resolutionScale=mobileMaxScale();
  frameGovernor.reset();mobileSlowSince=0;mobileFallbacks=0;mobileNextRender=mobileLastRender=0;
- clearInput();resize();
+ clearInput();mobileMapAt=-Infinity;resize();
 }
 function mobileAdapt(t,ms){
  const cfg=mobilePreferences.get(),target=mobileTarget(),max=mobileMaxScale();

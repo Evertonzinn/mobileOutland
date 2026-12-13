@@ -7,6 +7,9 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Vibrator;
+import android.os.VibrationEffect;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -30,6 +33,7 @@ public final class MainActivity extends Activity {
     private byte[] pendingExport;
     private boolean foreground;
     private volatile boolean safeBoot;
+    private long lastHapticAt;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -145,6 +149,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onPause() {
         foreground=false;lifecycle(false);
+        try { Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null)v.cancel(); }catch(RuntimeException ignored){}
         if(game!=null)game.onPause();
         super.onPause();
     }
@@ -161,6 +166,25 @@ public final class MainActivity extends Activity {
     }
 
     private final class SaveExport {
+        @JavascriptInterface public void haptic(String kind) {
+            final int duration;
+            if ("hit".equals(kind)) duration=24;
+            else if ("hurt".equals(kind)) duration=55;
+            else if ("gather".equals(kind)) duration=18;
+            else if ("dodge".equals(kind)) duration=12;
+            else return;
+            runOnUiThread(()->{
+                if(!foreground||game==null||isFinishing()||!URL.equals(game.getUrl()))return;
+                final long now=SystemClock.elapsedRealtime();
+                if(now-lastHapticAt<100)return;
+                lastHapticAt=now;
+                try {
+                    Vibrator vibrator=(Vibrator)getSystemService(VIBRATOR_SERVICE);
+                    if(vibrator!=null&&vibrator.hasVibrator())
+                        vibrator.vibrate(VibrationEffect.createOneShot(duration,VibrationEffect.DEFAULT_AMPLITUDE));
+                }catch(RuntimeException e){Log.d(TAG,"Haptic unavailable");}
+            });
+        }
         @JavascriptInterface public boolean safeMode() { return safeBoot; }
         @JavascriptInterface public void exportJson(String name, String json) {
             // Only the bundled trusted page may navigate in this WebView.
