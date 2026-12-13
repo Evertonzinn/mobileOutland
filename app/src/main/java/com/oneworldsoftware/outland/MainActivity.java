@@ -79,6 +79,9 @@ public final class MainActivity extends Activity {
                 return !local(request.getUrl());
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                // The offline engine embeds its textures and model as data: URLs.
+                // These are local inline bytes, not network requests.
+                if (!request.isForMainFrame() && "data".equals(request.getUrl().getScheme())) return null;
                 if (!local(request.getUrl()) || !"GET".equals(request.getMethod())) return blocked();
                 try {
                     return new WebResourceResponse("text/html","UTF-8",200,"OK",
