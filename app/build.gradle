@@ -20,8 +20,8 @@ android {
         applicationId 'com.oneworldsoftware.outland'
         minSdk 26
         targetSdk 35
-        versionCode 9
-        versionName '0.21.0-alpha-mobile.9'
+        versionCode 10
+        versionName '0.22.0-alpha-mobile.10'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

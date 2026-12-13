@@ -37,3 +37,6 @@ Menu mobile organizado em sete categorias, busca sem acentos, filtro de receitas
 
 ## M04.02–M04.06 — Survival Experience
 Bolsa categorizada, busca e filtro de itens em estoque, seis atalhos configuráveis, acesso ao catálogo durante a prévia, abas de trabalhadores/guardas/defesa e compra/venda. As funções originais de inventário, construção e comércio continuam responsáveis pelas validações. Versão mobile.9. Consulte [M04](docs/M04.md).
+
+## KINGDOMS — preview Android W01.02
+Branch feature/mobile-kingdoms-w01 fixa a engine compartilhada W01.02 em d345a03d99c418c010319411a4d46059b2557bb0. Mundo de 1.024 × 1.024 m, cinco regiões externas, menus M01–M04 preservados. VersionCode 10. Exporte save antes de atualizar; coordenadas expandidas são incompatíveis com a versão anterior. Main permanece mobile.9 até homologação. Consulte docs/KINGDOMS.md.
