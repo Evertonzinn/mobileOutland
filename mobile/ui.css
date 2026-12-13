@@ -123,3 +123,20 @@ body.touchmode[data-control-size=large]{--m-key:clamp(44px,14.5vh,62px);--m-joy:
 .touchmode .action:focus-visible,.touchmode .tool:focus-visible,.touchmode .slot:focus-visible{outline:2px solid #ffe1a6;outline-offset:1px;}
 .touchmode .menuActions button:active{filter:none;outline:1px solid #e3c28b;}
 @media(prefers-reduced-motion:reduce){.touchmode #overlay.show .panel{animation:none}.touchmode .action,.touchmode .tool,.touchmode .slot,.touchmode .track i{transition:none}}
+
+/* M03.04: custom positions retain original touch handlers. */
+.touchmode.mobile-custom-layout .actions{inset:0;display:block;pointer-events:none}
+.touchmode.mobile-custom-layout .actions .action,.touchmode.mobile-custom-layout #joystick{position:absolute;right:auto;bottom:auto;margin:0;grid-area:auto}
+.mobile-safe-probe{position:fixed;visibility:hidden;pointer-events:none;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom))}
+.mobile-layout-editor{position:fixed;inset:0;z-index:9;background:#11221bea;touch-action:none;overflow:hidden;user-select:none}
+.mobile-layout-editor .layout-toolbar{position:absolute;z-index:2;top:4px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:3px 6px;background:#172722;border-radius:7px;white-space:nowrap}
+.mobile-layout-editor .layout-toolbar b{font-size:12px;color:#e6d5b0}
+.mobile-layout-editor .layout-toolbar button{min-height:36px;padding:5px 9px;border:1px solid #bda77c;border-radius:5px;background:#263930;color:#eee;font-size:11px;touch-action:manipulation}
+.mobile-layout-editor [data-save]{background:#d5ad70;color:#18241c;font-weight:bold}
+.mobile-layout-editor [data-save]:disabled{opacity:.4}
+.mobile-layout-editor [data-message]{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);max-width:52%;margin:0;text-align:center;font-size:11px;color:#f5e8c6;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000}
+.mobile-layout-editor .layout-reserved{position:absolute;border:1px dashed #acb7a277;background:#92a78812;pointer-events:none}
+.mobile-layout-editor .layout-drag{position:absolute;display:grid;place-items:center;touch-action:none;cursor:move;box-sizing:border-box;border:1px solid #e0d5b9;border-radius:50%;background:#344d3f;color:#f4ead1;font-size:clamp(8px,2.5vh,12px);padding:0}
+.mobile-layout-editor .layout-attack{background:#78562f;border-color:#e8bc72}
+.mobile-layout-editor .layout-conflict{border:2px solid #ffad91;background:#733c31}
+.touchmode #mobile-layout{grid-column:1/-1}

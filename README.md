@@ -12,9 +12,9 @@ Requisitos: JDK 17, Gradle 8.9, SDK Android 35/build-tools 35.0.0, Python 3.10+,
 
 Interface Android reorganizada para paisagem: HUD compacto, minimapa menor, navegação dedicada, ataque destacado, menus com rolagem e inventário responsivo. Mantém todos os comandos, inclusive teclado físico opcional; rótulos de atalhos desktop removidos da interface. Configurações persistentes de controles, câmera e energia na pausa, redução automática de qualidade opcional e recuperação gráfica em modo seguro. Consulte [M02](docs/M02.md).
 
-## Mobile Polish — M03.01–M03.03
+## Mobile Polish — M03.01–M03.04
 
-HUD reutiliza elementos, minimapa consulta chunks próximos e reduz frequência em presets leves; chuva 2D limitada e não redesenhada quando seca. Transições curtas e vibração opcional de combate/coleta. A permissão normal VIBRATE é a única nova permissão; sem rede ou armazenamento amplo. Consulte [M03](docs/M03.md).
+HUD reutiliza elementos, minimapa consulta chunks próximos e reduz frequência em presets leves; chuva 2D limitada e não redesenhada quando seca. Transições curtas e vibração opcional de combate/coleta. A permissão normal VIBRATE é a única nova permissão; sem rede ou armazenamento amplo. Editor de posição do joystick e oito botões na pausa, com validação de sobreposição, salvamento e restauração do padrão. Consulte [M03](docs/M03.md).
 
 ## Controles e saves
 Paisagem, tela cheia, joystick e ações touch originais, preset Mobile inicial. Voltar abre pausa ou retorna do menu; no menu inicial/de morte oferece saída. Ao deixar o app, solicita save e pausa, sem simulação em segundo plano. O save usa localStorage sob origem HTTPS local fixa. Exportação JSON e recuperação via seletor nativo, importação JSON/GLB via seletor. Não há permissões de rede ou armazenamento amplo. Exporte o save antes de desinstalar.

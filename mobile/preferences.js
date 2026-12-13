@@ -45,10 +45,11 @@ function mobileSettingsPanel(p){
  '<label>Consumo de energia<select id="mobile-power">'+options([['economy','Econômico · até 30 FPS'],['balanced','Equilibrado · até 30 FPS'],['performance','Desempenho · até 60 FPS']],current.power)+'</select></label>'+
  '<label class="mobile-check"><input id="mobile-adaptive" type="checkbox"'+(current.adaptive?' checked':'')+'> Ajustar gráficos automaticamente</label><label class="mobile-check"><input id="mobile-haptics" type="checkbox"'+(current.haptics?' checked':'')+'> Vibração de combate e coleta</label></div>'+
  '<p class="fine">O ajuste automático pode reduzir a qualidade quando o desempenho estiver baixo. High e Ultra exigem GPU compatível. O perfil econômico reduz a resolução máxima. Alterações não modificam a jornada.</p>'+
- '<div class="menuActions"><button class="primary" id="mobile-apply">Aplicar</button><button class="secondary" id="mobile-defaults">Restaurar padrão</button></div>';
+ '<div class="menuActions"><button class="primary" id="mobile-apply">Aplicar</button><button class="secondary" id="mobile-defaults">Restaurar padrão</button><button class="secondary" id="mobile-layout">Editar posição dos controles</button></div>';
  const el=id=>document.getElementById(id);
  const goBack=()=>showPanel('pause');
  el('mobile-settings-back').onclick=goBack;
+ el('mobile-layout').onclick=()=>mobileControlLayout.open();
  el('mobile-apply').onclick=()=>{
    const ok=mobilePreferences.set({size:el('mobile-size').value,opacity:el('mobile-opacity').value,sensitivity:el('mobile-sensitivity').value,preset:el('mobile-preset').value,power:el('mobile-power').value,adaptive:el('mobile-adaptive').checked,haptics:el('mobile-haptics').checked});
    mobileApplyPreferences();
@@ -64,7 +65,7 @@ function mobileApplyPreferences(){
  quality=mobilePreferences.get().preset;
  resolutionScale=mobileMaxScale();
  frameGovernor.reset();mobileSlowSince=0;mobileFallbacks=0;mobileNextRender=mobileLastRender=0;
- clearInput();mobileMapAt=-Infinity;resize();
+ clearInput();mobileMapAt=-Infinity;resize();mobileControlLayout.apply();
 }
 function mobileAdapt(t,ms){
  const cfg=mobilePreferences.get(),target=mobileTarget(),max=mobileMaxScale();
