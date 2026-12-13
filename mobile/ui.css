@@ -99,3 +99,18 @@ body.touchmode {
  .touchmode .hotbar{gap:2px;padding:2px;}
  .touchmode .hint{max-width:43vw;}
 }
+
+/* M02.05 — persistent touch preferences; constrained for compact landscapes. */
+body.touchmode[data-control-size=small]{--m-key:clamp(36px,11.5vh,48px);--m-joy:clamp(72px,24vh,106px);}
+body.touchmode[data-control-size=large]{--m-key:clamp(44px,14.5vh,62px);--m-joy:clamp(90px,30vh,130px);}
+@media(max-height:370px){body.touchmode[data-control-size=large]{--m-key:44px;--m-joy:90px;}}
+@media(max-width:600px) and (orientation:landscape){body.touchmode[data-control-size=large]{--m-key:41px;--m-joy:82px;}}
+.touchmode[data-control-opacity=low] .actions,.touchmode[data-control-opacity=low] .joystick{opacity:.68;}
+.touchmode[data-control-opacity=high] .action,.touchmode[data-control-opacity=high] .joystick{background-color:#172721f0;}
+.touchmode[data-control-opacity=high] #attack{background:#70512ff5;}
+.touchmode .mobile-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.touchmode .mobile-settings label{display:flex;flex-direction:column;gap:5px;color:#e6dfcb;font-size:12px;}
+.touchmode .mobile-settings select{width:100%;min-height:44px;padding:8px;color:#eee;background:#172823;border:1px solid #bdac8266;border-radius:5px;font:inherit;}
+.touchmode .mobile-settings .mobile-check{flex-direction:row;align-items:center;min-height:44px;gap:10px;}
+.touchmode .mobile-check input{width:22px;height:22px;accent-color:#d5ad70;}
+.touchmode #mobile-recover{min-height:44px;text-align:center;margin:8px auto;}

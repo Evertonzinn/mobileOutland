@@ -29,6 +29,7 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> picker;
     private byte[] pendingExport;
     private boolean foreground;
+    private volatile boolean safeBoot;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -92,7 +93,7 @@ public final class MainActivity extends Activity {
                 }
             }
             @Override public void onPageFinished(WebView view, String url) {
-                if (URL.equals(url)) lifecycle(foreground);
+                if (URL.equals(url) && view==game) {safeBoot=false;lifecycle(foreground);}
             }
             @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
                 Log.e(TAG,"WebView renderer stopped; crash="+detail.didCrash());
@@ -129,7 +130,7 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(17,26,25));
         TextView text=new TextView(this);text.setTextColor(Color.WHITE);
         text.setText("O renderizador foi encerrado. Verifique o Android System WebView. Reabra o jogo para recuperar o último save.");
-        Button retry=new Button(this);retry.setText("Reabrir OUTLAND");retry.setOnClickListener(v->openGame());
+        Button retry=new Button(this);retry.setText("Reabrir no modo seguro");retry.setOnClickListener(v->{safeBoot=true;openGame();});
         root.addView(text);root.addView(retry);setContentView(root);old.destroy();
     }
 
@@ -160,6 +161,7 @@ public final class MainActivity extends Activity {
     }
 
     private final class SaveExport {
+        @JavascriptInterface public boolean safeMode() { return safeBoot; }
         @JavascriptInterface public void exportJson(String name, String json) {
             // Only the bundled trusted page may navigate in this WebView.
             if (json==null || json.length()>MAX_EXPORT ||

@@ -65,7 +65,7 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');dirty=true", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');dirty=true")
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');saveClock=0;", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');saveClock=0;")
         text = replace_once(text, "One World Software · protótipo independente", "One World Software · Android Alpha")
-        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.2 · Stronghold · jogo offline")
+        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.3 · Stronghold · jogo offline")
         text = replace_once(text, "Diagnóstico [F3]", "Diagnóstico de desempenho")
         text = replace_once(text, "O progresso é local a este navegador e origem. Limpar os dados do site pode apagar a jornada.", "A jornada está armazenada neste aparelho. Exporte seu save antes de desinstalar ou limpar os dados do aplicativo.")
         text = replace_once(text, "Progresso salvo neste navegador.", "Progresso salvo neste aparelho.")
@@ -74,6 +74,20 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "<button class=\"close\" id=\"close\">Fechar</button>", "<button class=\"close\" id=\"close\" aria-label=\"Voltar ao jogo\">Voltar</button>")
         text = replace_once(text, "<button class=\"secondary\" id=\"quality\">Gráficos:", "<button class=\"secondary\" id=\"quality\">Qualidade gráfica:")
         text = replace_once(text, "<div class=\"menuActions\"><button class=\"primary\" id=\"newgame\">Nova jornada</button><button class=\"secondary\" id=\"continue\" ${readSave()?'':'disabled'}>Continuar jornada</button></div>", "<div class=\"menuActions\"><button class=\"primary\" id=\"continue\" ${readSave()?'':'disabled'}>Continuar jornada</button><button class=\"secondary\" id=\"newgame\">Nova jornada</button></div>")
+        text = replace_once(text, "quality='mobile';", "quality=mobileInitialQuality();")
+        text = replace_once(text, "let resolutionScale=1,diagnostics=false,contextLost=false;", "let resolutionScale=mobileMaxScale(),diagnostics=false,contextLost=false;")
+        text = replace_once(text, "p.dataset.view=type;p.scrollTop=0;", "p.dataset.view=type;p.scrollTop=0;if(type==='mobileSettings'){mobileSettingsPanel(p);return;}")
+        text = replace_once(text, "<button class=\"secondary\" id=\"quality\">Qualidade gráfica: ${quality==='low'?'MOBILE':quality.toUpperCase()}</button>", "<button class=\"secondary\" id=\"quality\">Configurações · ${quality.toUpperCase()}</button>")
+        text = replace_once(text, "$('#quality').onclick=()=>{quality=Object.keys(presets)[(Object.keys(presets).indexOf(quality)+1)%5];resolutionScale=1;frameGovernor.reset();resize();renderPanel('pause')}", "$('#quality').onclick=()=>showPanel('mobileSettings')")
+        text = replace_once(text, "yaw-=dx*.006;pitch=clamp(pitch+dy*.004,.06,.85)", "const sensitivity=mobileSensitivity();yaw-=dx*.006*sensitivity;pitch=clamp(pitch+dy*.004*sensitivity,.06,.85)")
+        text = replace_once(text, "♞ Desmontar [H]", "♞ Desmontar")
+        text = replace_once(text, "+' [H]';return}let home=", ";return}let home=")
+        text = replace_once(text, "contextLost=true;save(true);$('#error').style.display='grid';$('#errortext').textContent='Contexto gráfico perdido. Recarregue a página.'", "contextLost=true;mobileRecoverContext()")
+        text = replace_once(text, "window.__outlandMobileBack = function(){\n", "window.__outlandMobileBack = function(){\n if(mode==='mobileSettings'){showPanel('pause');return true;}\n")
+        text = replace_once(text, "clearInput();frameGovernor.reset();last=performance.now();\n if(!active", "clearInput();frameGovernor.reset();last=performance.now();mobileLastRender=mobileNextRender=mobileSlowSince=0;\n if(!active")
+        text = replace_once(text, "window.__outland={graphics:", "window.__outland={mobile:()=>({preferences:mobilePreferences.get(),effectiveQuality:quality,targetFPS:mobileTarget(),fallbacks:mobileFallbacks,scale:resolutionScale}),graphics:")
+        text = replace_once(text, "let governorPlaying=false;\nfunction loop(t){\n if(contextLost)return;\n if(window.__outlandMobileBackground){last=t;requestAnimationFrame(loop);return;}\n const rawDt=Math.max(1,t-last),dt=Math.min(.05,rawDt/1000);\n if(rawDt<=250)meter.sample(rawDt);\n meter.begin();last=t;frame++;\n const playing=mode==='play';\n if(playing!==governorPlaying){frameGovernor.reset();governorPlaying=playing;}\n if(playing&&!document.hidden){\n   const next=frameGovernor.sample(rawDt,presets[quality].target,resolutionScale);\n   if(next!==resolutionScale){resolutionScale=next;frameGovernor.changedScale();resize();}\n   update(dt);\n }\n render();hudClock+=dt;\n if(hudClock>.12){hudClock=0;updateHUD();minimap();updateActorHUD();}\n if(diagnostics&&frame%15===0)updateDiagnostics();\n requestAnimationFrame(loop);\n}\ndocument.addEventListener('visibilitychange',()=>{frameGovernor.reset();last=performance.now();});\n", "// Render pacing independent of simulation. No catch-up rendering bursts.\nfunction loop(t){\n if(contextLost)return;\n const rawDt=Math.max(1,t-last),dt=Math.min(.05,rawDt/1000);last=t;\n const playing=mode==='play',background=window.__outlandMobileBackground||document.hidden;\n if(background){mobileLastRender=mobileNextRender=0;requestAnimationFrame(loop);return;}\n if(mode!==mobileLastMode){\n   mobileLastMode=mode;frameGovernor.reset();mobileSlowSince=0;mobileLastRender=mobileNextRender=0;\n }\n if(playing)update(dt);\n const active=mode==='play',interval=1000/(active?mobileTarget():12);\n if(!mobileNextRender||t>=mobileNextRender-1.5){\n   const ms=mobileLastRender?t-mobileLastRender:0;\n   mobileLastRender=t;\n   mobileNextRender=mobileNextRender&&t-mobileNextRender<interval?mobileNextRender+interval:t+interval;\n   // Preserve phase on small scheduling delays, but never catch up after a stall.\n   if(active&&ms>0){\n     if(ms<=250)meter.sample(ms);\n     mobileAdapt(t,ms);\n   }\n   meter.begin();frame++;render();\n   if(diagnostics&&frame%15===0)updateDiagnostics();\n }\n hudClock+=dt;\n if(hudClock>(active?.12:.25)){hudClock=0;updateHUD();if(active){minimap();updateActorHUD();}}\n requestAnimationFrame(loop);\n}\ndocument.addEventListener('visibilitychange',()=>{frameGovernor.reset();last=performance.now();mobileLastRender=mobileNextRender=mobileSlowSince=0;});\n")
+        text = replace_once(text, "(()=>{'use strict';", "(()=>{'use strict';\n" + (ROOT / "mobile/preferences.js").read_text(encoding="utf-8") + "\n")
         runtime.write_text(text, encoding="utf-8")
         shell = engine / "game/shell.html"
         html = shell.read_text(encoding="utf-8")
@@ -94,6 +108,7 @@ window.__outlandMobileBack = function(){
         html = replace_once(html, "<div class=\"actions\"><button", "<div class=\"actions\" aria-label=\"Comandos de jogo\"><button")
         html = replace_once(html, "Se WebGL estiver indisponível, use um navegador compatível. Se houver erro de shader, informe a mensagem acima.", "Se o motor não iniciar, atualize o Android System WebView. Informe a mensagem acima para diagnóstico.")
         html = replace_once(html, "</style></head>", (ROOT / "mobile/ui.css").read_text(encoding="utf-8") + "\n</style></head>")
+        html = replace_once(html, '<p id="errortext"></p>', '<p id="errortext"></p><button class="secondary" id="mobile-recover">Reiniciar no modo seguro</button>')
         shell.write_text(html, encoding="utf-8")
         run("python3", "tools/build.py", cwd=engine)
         run("python3", "tools/build.py", "--check", cwd=engine)
@@ -112,7 +127,7 @@ window.__outlandMobileBack = function(){
         (args.output / "index.html").write_bytes(payload)
         (args.output / "engine-build.json").write_text(json.dumps({
             "commit": commit, "html_sha256": hashlib.sha256(payload).hexdigest(),
-            "mission": LOCK["mission"], "mobile_adapter": 2, "mobile_ui": "M02.01-M02.04"
+            "mission": LOCK["mission"], "mobile_adapter": 3, "mobile_ui": "M02.01-M02.08"
         }, indent=2) + "\n", encoding="utf-8")
         print("Android offline engine:", commit, len(payload), "bytes")
 

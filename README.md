@@ -8,9 +8,9 @@ Após um deploy bem-sucedido no Netlify, abra o endereço do site pelo Android e
 ## Compilar localmente
 Requisitos: JDK 17, Gradle 8.9, SDK Android 35/build-tools 35.0.0, Python 3.10+, Git e Node.js. Configure ANDROID_HOME e aceite licenças SDK. Execute `gradle --no-daemon :app:assembleDebug`. Saída: app/build/outputs/apk/debug/app-debug.apk. O script prepara a engine automaticamente, baixa somente o commit do lock e reconstrói o HTML offline. Não use o index.html antigo do upstream. A primeira compilação precisa de internet; o APK não precisa.
 
-## Mobile Experience — M02.01–M02.04
+## Mobile Experience — M02.01–M02.08
 
-Interface Android reorganizada para paisagem: HUD compacto, minimapa menor, navegação dedicada, ataque destacado, menus com rolagem e inventário responsivo. Mantém todos os comandos, inclusive teclado físico opcional; rótulos de atalhos desktop removidos da interface. Consulte [M02](docs/M02.md).
+Interface Android reorganizada para paisagem: HUD compacto, minimapa menor, navegação dedicada, ataque destacado, menus com rolagem e inventário responsivo. Mantém todos os comandos, inclusive teclado físico opcional; rótulos de atalhos desktop removidos da interface. Configurações persistentes de controles, câmera e energia na pausa, redução automática de qualidade opcional e recuperação gráfica em modo seguro. Consulte [M02](docs/M02.md).
 
 ## Controles e saves
 Paisagem, tela cheia, joystick e ações touch originais, preset Mobile inicial. Voltar abre pausa ou retorna do menu; no menu inicial/de morte oferece saída. Ao deixar o app, solicita save e pausa, sem simulação em segundo plano. O save usa localStorage sob origem HTTPS local fixa. Exportação JSON e recuperação via seletor nativo, importação JSON/GLB via seletor. Não há permissões de rede ou armazenamento amplo. Exporte o save antes de desinstalar.
