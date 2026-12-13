@@ -178,3 +178,26 @@ body.touchmode[data-control-size=large]{--m-key:clamp(44px,14.5vh,62px);--m-joy:
 .touchmode .craft-place{background:#2e5140;color:#f4e8d0;border:1px solid #a7ca9e77}
 .touchmode .craft-actions button:disabled{opacity:.4}
 .touchmode .craft-empty{grid-column:1/-1;padding:20px;text-align:center}
+
+/* M04.02–06: responsive inventory, shortcuts and property sections. */
+.touchmode .mobile-quick-editor{border:1px solid #bda77c55;border-radius:7px;padding:9px;margin:8px 0 12px;background:#14231f}
+.touchmode .mobile-quick-editor summary{min-height:35px;cursor:pointer;font-size:13px;color:#e5c994;padding:7px 0}
+.touchmode .mobile-quick-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin:8px 0}
+.touchmode .mobile-quick-slots label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#d6c9a8}
+.touchmode .mobile-quick-slots select,.touchmode .panel[data-view=settlement] select{min-height:42px;max-width:100%;width:100%;background:#172823;color:#eee;border:1px solid #bdac8266;border-radius:5px;padding:7px;font-size:12px}
+.touchmode .mobile-quick-editor button,.touchmode .mobile-structures-link{min-height:40px;padding:8px 12px}
+.touchmode .inventory-detail{font-size:11px;color:#c4d3bd}
+.touchmode .mobile-section-tabs{position:relative;margin:8px 0}
+.touchmode [data-property-section][hidden],.touchmode [data-market-dir][hidden]{display:none!important}
+.touchmode .panel[data-view=settlement] .chaptercard,.touchmode .panel[data-view=structures] .chaptercard,.touchmode .panel[data-view=dialog] .chaptercard{padding:10px;border:1px solid #bda77c40;border-radius:7px;background:#14231f;margin:8px 0}
+.touchmode .panel[data-view=settlement] .chaptercard button,.touchmode .panel[data-view=structures] .chaptercard button,.touchmode .panel[data-view=dialog] .recipe button{min-height:42px;padding:7px 10px}
+.touchmode .panel[data-view=settlement] .chaptercard label{display:block;margin:6px 0;font-size:12px}
+.touchmode #buildControls{width:min(420px,64vw);max-width:calc(100vw - var(--m-joy) - 4*var(--m-edge));padding:7px}
+.touchmode #buildControls #buildTitle{font-size:13px;font-weight:700;color:#e8d5ad}
+.touchmode #buildControls #buildCoords{font-size:10px;color:#b6c7b6}
+.touchmode #buildControls #buildState{font-size:11px;line-height:1.25}
+.touchmode #buildControls .buildButtons{gap:4px;margin-top:4px}
+.touchmode #buildControls button{min-height:36px;padding:5px 9px;font-size:11px}
+.touchmode #buildControls #buildConfirm{flex:1 1 95px}
+.touchmode #buildControls #buildCatalog{background:#4c4534;border-color:#d5ad7066}
+@media(max-height:370px){.touchmode #buildControls button{min-height:32px;padding:4px 7px}.touchmode #buildControls{padding:5px}}

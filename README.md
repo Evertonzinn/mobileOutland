@@ -34,3 +34,6 @@ Corrige `clamp is not defined` na inicialização do Android, movendo os módulo
 
 ## M04.01 — Criar e construir
 Menu mobile organizado em sete categorias, busca sem acentos, filtro de receitas fabricáveis, custos por ingrediente, estoque e posicionamento direto de estruturas prontas. As 30 receitas e a confirmação de construção do motor permanecem inalteradas. Veja [M04](docs/M04.md).
+
+## M04.02–M04.06 — Survival Experience
+Bolsa categorizada, busca e filtro de itens em estoque, seis atalhos configuráveis, acesso ao catálogo durante a prévia, abas de trabalhadores/guardas/defesa e compra/venda. As funções originais de inventário, construção e comércio continuam responsáveis pelas validações. Versão mobile.9. Consulte [M04](docs/M04.md).

@@ -7,7 +7,7 @@ const idx=source.indexOf(marker);
 assert.ok(idx>0&&idx===source.lastIndexOf(marker),'runtime marker');
 const prefix=source.slice(0,idx);
 const opening=prefix.indexOf('try{\n');
-for(const declaration of ['const mobilePreferences=','function mobileUpdateStats(','const mobileControlLayout=','const mobileAudio=','function mobileDiagnosticReport(','const mobileCraft=']){
+for(const declaration of ['const mobilePreferences=','function mobileUpdateStats(','const mobileControlLayout=','const mobileAudio=','function mobileDiagnosticReport(','const mobileCraft=','const mobileInventory=','function mobilePropertyPanel(']){
  const i=prefix.indexOf(declaration);assert.ok(opening>=0&&i>opening,'mobile module must be inside core try: '+declaration);
 }
 const elements=new Map(),storage=new Map(),classes=new Set();
@@ -28,7 +28,9 @@ const catalogStart=source.indexOf('const ITEMS=');
 const catalogEnd=source.indexOf(";const SAVE=",catalogStart);
 assert.ok(catalogStart>idx&&catalogEnd>catalogStart,'actual core recipe catalogue');
 const catalog=source.slice(catalogStart,catalogEnd+1);
-const stub=catalog+`
+const buildTypes=source.match(/const BUILD_TYPES=\[[^\]]+\]/)?.[0];
+assert.ok(buildTypes,'actual build types');
+const stub=catalog+';'+buildTypes+';'+`
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const player={hp:77.2,st:50,food:105,water:-2,x:0,z:0};
 const CS=32,key=(x,z)=>x+','+z,chunks=new Map([['0,0',{entities:[{id:'near'}]}]]);
@@ -65,6 +67,15 @@ nearFire=true;
 if(mobileCraft.reason(bread)||mobileCraft.select('food','',true).length!==1)throw Error('ready filter');
 stock={sword:1,wood:10,stone:10,fiber:10};
 if(!mobileCraft.reason(RECIPES.find(r=>r.id==='sword')))throw Error('unique equipment rule');
+if(mobileInventory.select('all','',false).length!==Object.keys(ITEMS).length)throw Error('inventory catalogue lost');
+if(mobileInventory.group('houseRoof')!=='build'||mobileInventory.group('sword')!=='combat')throw Error('inventory categories');
+if(mobileInventory.select('food','pao',false).join(',')!=='bread')throw Error('inventory search');
+if(mobileInventory.getSlots().join(',')!=='wood,stone,berry,water,axe,bow')throw Error('default slots');
+if(!mobileInventory.assign(0,'bow')||mobileInventory.getSlots().join(',')!=='bow,stone,berry,water,axe,wood')throw Error('slot swap');
+if(mobileInventory.assign(0,'gold')||mobileInventory.assign(7,'wood')||mobileInventory.assign(0,'unknown'))throw Error('slot validation');
+if(!mobileInventory.assign(1,'sword')||mobileInventory.getSlots()[1]!=='sword')throw Error('slot assignment');
+if(!mobileInventory.reset()||mobileInventory.getSlots()[0]!=='wood')throw Error('slot reset');
+if(stock.sword!==1||stock.wood!==10)throw Error('preferences changed stock');
 window.scopePassed=true;
 }catch(e){throw e}})();`;
 vm.runInNewContext(prefix+stub,sandbox,{timeout:3000});
