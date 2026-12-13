@@ -18,7 +18,10 @@ function element(){
  addEventListener(){},getContext(){return {}},textContent:''};
 }
 function get(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);}
-const doc={body:element(),querySelector:get,getElementById:get,createElement:element,createDocumentFragment:element,hidden:false};
+const listeners=new Map();
+const doc={body:element(),querySelector:get,getElementById:get,createElement:element,createDocumentFragment:element,hidden:false,
+ addEventListener(type,handler){if(!listeners.has(type))listeners.set(type,[]);listeners.get(type).push(handler);}
+};
 const sandbox={document:doc,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},console,MutationObserver:class{observe(){}},addEventListener(){}};
 sandbox.window=sandbox;
 const stub=`
@@ -48,4 +51,5 @@ window.scopePassed=true;
 }catch(e){throw e}})();`;
 vm.runInNewContext(prefix+stub,sandbox,{timeout:3000});
 assert.equal(sandbox.scopePassed,true);
-console.log('PASS: mobile lexical scope, HUD, minimap, preferences and layout initialization (mocked DOM)');
+assert.equal(listeners.get('pointerdown')?.length,1,'audio gesture listener registered');
+console.log('PASS: mobile lexical scope, HUD, minimap, preferences, layout and audio gesture registration (mocked DOM)');
