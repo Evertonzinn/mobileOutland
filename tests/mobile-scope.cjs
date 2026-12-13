@@ -7,7 +7,7 @@ const idx=source.indexOf(marker);
 assert.ok(idx>0&&idx===source.lastIndexOf(marker),'runtime marker');
 const prefix=source.slice(0,idx);
 const opening=prefix.indexOf('try{\n');
-for(const declaration of ['const mobilePreferences=','function mobileUpdateStats(','const mobileControlLayout=','const mobileAudio=','function mobileDiagnosticReport(']){
+for(const declaration of ['const mobilePreferences=','function mobileUpdateStats(','const mobileControlLayout=','const mobileAudio=','function mobileDiagnosticReport(','const mobileCraft=']){
  const i=prefix.indexOf(declaration);assert.ok(opening>=0&&i>opening,'mobile module must be inside core try: '+declaration);
 }
 const elements=new Map(),storage=new Map(),classes=new Set();
@@ -24,7 +24,11 @@ const doc={body:element(),querySelector:get,getElementById:get,createElement:ele
 };
 const sandbox={document:doc,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},console,MutationObserver:class{observe(){}},addEventListener(){}};
 sandbox.window=sandbox;
-const stub=`
+const catalogStart=source.indexOf('const ITEMS=');
+const catalogEnd=source.indexOf(";const SAVE=",catalogStart);
+assert.ok(catalogStart>idx&&catalogEnd>catalogStart,'actual core recipe catalogue');
+const catalog=source.slice(catalogStart,catalogEnd+1);
+const stub=catalog+`
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const player={hp:77.2,st:50,food:105,water:-2,x:0,z:0};
 const CS=32,key=(x,z)=>x+','+z,chunks=new Map([['0,0',{entities:[{id:'near'}]}]]);
@@ -47,6 +51,20 @@ mobilePreferences.set({effects:-1,ambient:101});
 if(mobilePreferences.get().effects!==0||mobilePreferences.get().ambient!==100)throw Error('invalid volume');
 mobileAudio.quiet();mobileAudio.tick(1000);mobileAudio.cue('hit');
 if(mobileAudio.stats().voices!==0)throw Error('audio must not initialize before gesture');
+let stock={},nearFire=false;
+function count(id){return stock[id]||0;}
+function can(req){return Object.entries(req).every(([id,n])=>count(id)>=n);}
+function canCook(){return nearFire;}
+if(RECIPES.some(r=>mobileCraft.group(r.id)==='other'))throw Error('uncategorized recipe');
+if(mobileCraft.select('all','',false).length!==RECIPES.length)throw Error('recipe loss');
+if(mobileCraft.select('food','pao',false).map(r=>r.id).join(',')!=='bread')throw Error('accent insensitive search');
+stock={wheat:2};
+const bread=RECIPES.find(r=>r.id==='bread');
+if(!mobileCraft.reason(bread))throw Error('fire requirement');
+nearFire=true;
+if(mobileCraft.reason(bread)||mobileCraft.select('food','',true).length!==1)throw Error('ready filter');
+stock={sword:1,wood:10,stone:10,fiber:10};
+if(!mobileCraft.reason(RECIPES.find(r=>r.id==='sword')))throw Error('unique equipment rule');
 window.scopePassed=true;
 }catch(e){throw e}})();`;
 vm.runInNewContext(prefix+stub,sandbox,{timeout:3000});

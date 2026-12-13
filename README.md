@@ -31,3 +31,6 @@ Importe este repositório no Netlify, branch main. O netlify.toml define `bash s
 
 ### Correção mobile.6
 Corrige `clamp is not defined` na inicialização do Android, movendo os módulos mobile para o mesmo escopo lexical do motor. O build inclui teste Node de regressão com DOM simulado. Atualize com a mesma chave de assinatura, sem desinstalar.
+
+## M04.01 — Criar e construir
+Menu mobile organizado em sete categorias, busca sem acentos, filtro de receitas fabricáveis, custos por ingrediente, estoque e posicionamento direto de estruturas prontas. As 30 receitas e a confirmação de construção do motor permanecem inalteradas. Veja [M04](docs/M04.md).

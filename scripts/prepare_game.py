@@ -65,7 +65,7 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');dirty=true", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');dirty=true")
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');saveClock=0;", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');saveClock=0;")
         text = replace_once(text, "One World Software · protótipo independente", "One World Software · Android Alpha")
-        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.7 · Stronghold · jogo offline")
+        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.8 · Stronghold · jogo offline")
         text = replace_once(text, "Diagnóstico [F3]", "Diagnóstico de desempenho")
         text = replace_once(text, "O progresso é local a este navegador e origem. Limpar os dados do site pode apagar a jornada.", "A jornada está armazenada neste aparelho. Exporte seu save antes de desinstalar ou limpar os dados do aplicativo.")
         text = replace_once(text, "Progresso salvo neste navegador.", "Progresso salvo neste aparelho.")
@@ -90,7 +90,7 @@ window.__outlandMobileBack = function(){
         # The core declares its private state inside try{} in strict mode.
         # All mobile functions must close over that same lexical block.
         marker = "try{\nconst meter=OutlandPerformance.meter(gl),presets=OutlandPerformance.presets;"
-        modules = "\n".join((ROOT / "mobile" / name).read_text(encoding="utf-8") for name in ("preferences.js", "performance.js", "control-layout.js", "audio.js", "diagnostics.js"))
+        modules = "\n".join((ROOT / "mobile" / name).read_text(encoding="utf-8") for name in ("preferences.js", "performance.js", "control-layout.js", "audio.js", "diagnostics.js", "craft-menu.js"))
         text = replace_once(text, marker, "try{\n" + modules + "\nconst meter=OutlandPerformance.meter(gl),presets=OutlandPerformance.presets;")
         text = replace_once(text, "$('#stats').innerHTML=[['♥','hp','hp'],['ϟ','st','st'],['●','food','food'],['◉','water','water']].map(([symbol,k,c])=>`<div class=\"stat\"><span>${symbol}</span><div class=\"track\"><i class=\"${c}\" style=\"width:${player[k]}%\"></i></div><span>${Math.ceil(player[k])}</span></div>`).join('');", "mobileUpdateStats();")
         text = replace_once(text, "c.fillStyle='#72906b';for(const e of entities){if(e.dead||Math.abs(e.x-player.x)>95||Math.abs(e.z-player.z)>95)", "c.fillStyle='#72906b';for(const e of mobileMapEntities()){if(e.dead||Math.abs(e.x-player.x)>95||Math.abs(e.z-player.z)>95)")
@@ -110,6 +110,7 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "meter.begin();frame++;render();", "meter.begin();frame++;render();mobileReady();")
         text = replace_once(text, "window.__outlandMobileBackground=!active;if(!active)mobileControlLayout.close();", "window.__outlandMobileBackground=!active;if(!active){mobileControlLayout.close();mobileAudio.quiet();}")
         text = replace_once(text, "layout:mobileControlLayout.stats()}),graphics:", "layout:mobileControlLayout.stats(),audio:mobileAudio.stats()}),graphics:")
+        text = replace_once(text, "}else if(type==='craft'){p.innerHTML=head('Fabricação')+`<p>Transforme recursos em equipamentos. Para posicionar estruturas, use o item no inventário. Para assar carne ou pão, fique a menos de 4 m de uma fogueira. Plante sementes em um canteiro com Interagir. Use a estrutura no inventário, toque no terreno, gire paredes e cercas e confirme. Grade de 1,25 m para encaixes e cantos.</p>${RECIPES.map(r=>`<div class=\"recipe\"><div><b>${ITEMS[r.id].icon} ${ITEMS[r.id].name}${r.qty?' × '+r.qty:''}</b><small>${Object.entries(r.req).map(([k,n])=>`${ITEMS[k].name} ${count(k)}/${n}`).join(' · ')}</small></div><button data-craft=\"${r.id}\" ${can(r.req)&&!(['axe','sword','shield','bow','leatherArmor','wardenArmor'].includes(r.id)&&count(r.id))&&(!['cooked','bread'].includes(r.id)||canCook())?'':'disabled'}>Fabricar</button></div>`).join('')}`;p.querySelectorAll('[data-craft]').forEach(b=>b.onclick=()=>craft(b.dataset.craft))", "}else if(type==='craft'){mobileCraft.panel(p,head)")
         runtime.write_text(text, encoding="utf-8")
         run("node", str(ROOT / "tests/mobile-scope.cjs"), str(runtime))
         shell = engine / "game/shell.html"
@@ -151,7 +152,7 @@ window.__outlandMobileBack = function(){
         (args.output / "index.html").write_bytes(payload)
         (args.output / "engine-build.json").write_text(json.dumps({
             "commit": commit, "html_sha256": hashlib.sha256(payload).hexdigest(),
-            "mission": LOCK["mission"], "mobile_adapter": 7, "mobile_ui": "M02.01-M02.08", "mobile_polish": "M03.01-M03.08", "mobile_version": "0.21.0-alpha-mobile.7"
+            "mission": LOCK["mission"], "mobile_adapter": 7, "mobile_ui": "M02.01-M02.08", "mobile_polish": "M03.01-M03.08", "mobile_version": "0.21.0-alpha-mobile.8", "mobile_crafting": "M04.01"
         }, indent=2) + "\n", encoding="utf-8")
         print("Android offline engine:", commit, len(payload), "bytes")
 
