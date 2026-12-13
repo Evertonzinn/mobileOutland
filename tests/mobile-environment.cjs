@@ -6,7 +6,7 @@ const ctx=vm.createContext({
  rng:()=>()=>.5, height:()=>1, ground:()=>1,riverWet:()=>false,bridgeAt:()=>false,
  cryptInside:()=>false,chunks:new Map(),key:()=>'',CS:16,TORCHES:[],built:[],
  RIVER:{fall:1000},riverX:()=>1000,riverLevel:()=>1,
- dist:()=>0, mobilePreferences:{get:()=>({power:ctx.power})},
+ dist:()=>0, mobilePreferences:{get:()=>({power:ctx.power}),power:()=>ctx.power},
  OutlandPerformance:{environmentFXPresets:{mobile:{limit:48,emitters:3,ambient:.55},potato:{limit:24,emitters:2,ambient:.35}}}
 });
 vm.runInContext(fs.readFileSync(process.argv[2],'utf8')+'\nthis.fx=environmentFX;',ctx);

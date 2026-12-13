@@ -43,7 +43,7 @@ const mobileCraft=(()=>{
        const item=ITEMS[r.id],blocked=reason(r),structure=BUILD_TYPES.includes(r.id),owned=count(r.id);
        const costs=Object.entries(r.req).map(([id,n])=>'<span class="craft-cost '+(count(id)>=n?'enough':'missing')+'">'+ITEMS[id].icon+' '+ITEMS[id].name+' '+count(id)+'/'+n+'</span>').join('');
        const place=structure&&owned>0?'<button type="button" class="craft-place" data-place="'+r.id+'" '+(mounted?'disabled':'')+'>Posicionar ('+owned+')</button>':'';
-       return '<article class="craft-card"><div class="craft-title"><span class="craft-icon" aria-hidden="true">'+item.icon+'</span><div><b>'+item.name+(r.qty?' × '+r.qty:'')+'</b><small>Na bolsa: '+owned+'</small></div></div><div class="craft-costs">'+costs+'</div><div class="craft-status '+(blocked?'blocked':'ready')+'">'+(blocked||'Pronto para fabricar')+'</div><div class="craft-actions"><button type="button" class="craft-make" data-craft="'+r.id+'" '+(blocked?'disabled':'')+'>Fabricar</button>'+place+'</div></article>';
+       return '<article class="craft-card"><div class="craft-title"><span class="craft-icon" aria-hidden="true">'+mobileItemIcons.icon(r.id)+'</span><div><b>'+item.name+(r.qty?' × '+r.qty:'')+'</b><small>Na bolsa: '+owned+'</small></div></div><div class="craft-costs">'+costs+'</div><div class="craft-status '+(blocked?'blocked':'ready')+'">'+(blocked||'Pronto para fabricar')+'</div><div class="craft-actions"><button type="button" class="craft-make" data-craft="'+r.id+'" '+(blocked?'disabled':'')+'>Fabricar</button>'+place+'</div></article>';
      }).join('');
    }
    for(const b of p.querySelectorAll('[data-category]'))b.onclick=()=>{category=b.dataset.category;draw();};

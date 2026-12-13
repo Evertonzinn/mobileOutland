@@ -49,3 +49,6 @@ function mobileFeedback(kind){
 function mobileVisualStats(){
  return {mapUpdates:mobileMapCount,rainUpdates:mobileRainCount,hapticRequests:mobileHapticCount,statRows:mobileStatusRows?.length||0};
 }
+
+let mobileFXErrors=0;
+function mobileSafeBurst(...args){try{environmentFX.burst(...args);}catch(e){if(++mobileFXErrors===1)console.warn('Mobile cosmetic burst unavailable',e);}}

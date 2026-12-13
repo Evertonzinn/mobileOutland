@@ -7,7 +7,7 @@ const idx=source.indexOf(marker);
 assert.ok(idx>0&&idx===source.lastIndexOf(marker),'runtime marker');
 const prefix=source.slice(0,idx);
 const opening=prefix.indexOf('try{\n');
-for(const declaration of ['const mobilePreferences=','function mobileUpdateStats(','const mobileControlLayout=','const mobileAudio=','function mobileDiagnosticReport(','const mobileCraft=','const mobileInventory=','function mobilePropertyPanel(']){
+for(const declaration of ['const mobilePreferences=','function mobileUpdateStats(','const mobileControlLayout=','const mobileAudio=','function mobileDiagnosticReport(','const mobileItemIcons=','const mobileCraft=','const mobileInventory=','function mobilePropertyPanel(']){
  const i=prefix.indexOf(declaration);assert.ok(opening>=0&&i>opening,'mobile module must be inside core try: '+declaration);
 }
 const elements=new Map(),storage=new Map(),classes=new Set();
@@ -76,6 +76,14 @@ if(mobileInventory.assign(0,'gold')||mobileInventory.assign(7,'wood')||mobileInv
 if(!mobileInventory.assign(1,'sword')||mobileInventory.getSlots()[1]!=='sword')throw Error('slot assignment');
 if(!mobileInventory.reset()||mobileInventory.getSlots()[0]!=='wood')throw Error('slot reset');
 if(stock.sword!==1||stock.wood!==10)throw Error('preferences changed stock');
+if(Object.keys(ITEMS).some(id=>!mobileItemIcons.has(id)))throw Error('missing item icon');
+if(new Set(Object.keys(ITEMS).map(id=>mobileItemIcons.icon(id))).size!==Object.keys(ITEMS).length)throw Error('duplicate icon');
+if(mobileItemIcons.icon('__proto__')!=='')throw Error('unknown icon');
+const byQty=mobileInventory.sorted('all','',true,'quantity');
+if(byQty.some((id,i)=>i>0&&count(id)>count(byQty[i-1])))throw Error('quantity sort');
+if(mobileInventory.sorted('all','pao',false,'name').join(',')!=='bread')throw Error('sorted search');
+const environmentFX={burst(){throw Error('mock cosmetic failure');}};
+mobileSafeBurst('build',0,0,0);if(mobileFXErrors!==1)throw Error('cosmetic isolation');
 window.scopePassed=true;
 }catch(e){throw e}})();`;
 vm.runInNewContext(prefix+stub,sandbox,{timeout:3000});

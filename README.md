@@ -45,3 +45,7 @@ Android-only shader adaptations on the unchanged engine lock: close terrain norm
 ## ENV-M01 — Living environment (mobile.11 experimental)
 
 Adds bounded cosmetic bursts on successful collection/construction and landing, nearby rain droplets, additional low mist in Mobile and subtle weather-linked atmospheric depth. Reuses existing day/night, weather, wind, lighting and fixed particle pool. No new physics, world rules, assets or dependencies. See [ENV-M01](docs/ENV-M01.md). Build and device validation pending.
+
+## POLISH-M01 — Consolidation (mobile.12 experimental)
+
+Offline SVG icons for existing items, inventory sorting/recipe details, immediate consumable save, cosmetic failure isolation, loading overlay optimization and diagnostic version consistency. Independent GLB packs and concept mockups are not integrated. See [POLISH-M01](docs/POLISH-M01.md).

@@ -32,7 +32,7 @@ const mobilePreferences=(()=>{
  apply();
  const retry=document.getElementById('mobile-recover');
  if(retry)retry.addEventListener('click',()=>{safeMode();location.reload();});
- return {get:()=>({...value}),set,reset,safeMode};
+ return {get:()=>({...value}),power:()=>value.power,set,reset,safeMode};
 })();
 const mobileSensitivity=()=>({slow:.7,normal:1,fast:1.4})[mobilePreferences.get().sensitivity];
 const mobileInitialQuality=()=>mobilePreferences.get().preset;
