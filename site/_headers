@@ -1,0 +1,9 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+/OUTLAND-mobile-debug.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename=OUTLAND-mobile-debug.apk
+  Cache-Control: no-cache
