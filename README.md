@@ -1,4 +1,18 @@
-# OUTLAND Mobile
+# OUTLAND Mobile — Android Alpha
 
-Port Android independente — One World Software.
-Engine de referência: G03.10 (`482321d0748c2ef09b2594a625f20e0d5af63d8e`).
+One World Software. Port independente do OUTLAND, com engine WebGL original incorporada ao APK. Base G03.10: `482321d0748c2ef09b2594a625f20e0d5af63d8e`. Nenhuma escrita no repositório outlandgame.
+
+## Instalar no Android
+Abra [Actions](https://github.com/Evertonzinn/mobileOutland/actions), selecione Android APK e a execução bem-sucedida mais recente da main. Baixe o artifact OUTLAND-android-debug, extraia o ZIP e instale OUTLAND-mobile-debug.apk. Autorize instalação dessa origem somente se necessário, e revogue depois. Compare SHA256SUMS quando possível. Android 8.0+ com Android System WebView atualizado; compatibilidade e FPS dependem da GPU. Sem internet durante o jogo.
+
+## Compilar localmente
+Requisitos: JDK 17, Gradle 8.9, SDK Android 35/build-tools 35.0.0, Python 3.10+, Git e Node.js. Configure ANDROID_HOME e aceite licenças SDK. Execute `gradle --no-daemon :app:assembleDebug`. Saída: app/build/outputs/apk/debug/app-debug.apk. O script prepara a engine automaticamente, baixa somente o commit do lock e reconstrói o HTML offline. Não use o index.html antigo do upstream. A primeira compilação precisa de internet; o APK não precisa.
+
+## Controles e saves
+Paisagem, tela cheia, joystick e ações touch originais, preset Mobile inicial. Voltar abre pausa ou retorna do menu; no menu inicial/de morte oferece saída. Ao deixar o app, solicita save e pausa, sem simulação em segundo plano. O save usa localStorage sob origem HTTPS local fixa. Exportação JSON e recuperação via seletor nativo, importação JSON/GLB via seletor. Não há permissões de rede ou armazenamento amplo. Exporte o save antes de desinstalar.
+
+## Assinatura
+APK de teste, não para distribuição comercial. Por padrão o runner gera chave debug efêmera; atualizações entre builds podem exigir desinstalação (apaga saves). Para manter atualização compatível, configure opcionalmente o secret OUTLAND_DEBUG_KEYSTORE_BASE64 com seu keystore debug Android (alias androiddebugkey, senha android). Nunca publique keystore. Mantenha a mesma chave. Não há envio automático à Play Store.
+
+## Escopo
+M01.01–M01.05: projeto, empacotamento, touch, ciclo de vida, saves e perfil gráfico inicial implementados. M01.06: workflow de compilação e verificação de assinatura. M01.07: homologação real pendente. Consulte docs/M01.md. Não há garantia de WebGL em todos os dispositivos; não foi realizada migração para engine nativa.
