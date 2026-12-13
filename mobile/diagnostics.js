@@ -2,7 +2,7 @@
 function mobileDiagnosticReport(){
  let native=null;try{if(window.OutlandAndroid)native=JSON.parse(OutlandAndroid.diagnosticInfo());}catch{}
  const m=meter.stats,ft=frameGovernor.stats();
- return {version:'0.21.0-alpha-mobile.10',engine:'G03.10',createdAt:new Date().toISOString(),
+ return {version:'0.21.0-alpha-mobile.11',engine:'G03.10',createdAt:new Date().toISOString(),
   quality,scale:resolutionScale,target:mobileTarget(),fps:m.fps,frameTime:ft,
   resolution:[width,heightPx],drawCalls:m.drawCalls,triangles:m.triangles,bufferBytes:m.bufferBytes,
   heapBytes:performance.memory?.usedJSHeapSize??null,activeChunks:[...chunks.values()].filter(c=>c.loaded).length,

@@ -65,7 +65,7 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');dirty=true", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');dirty=true")
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');saveClock=0;", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');saveClock=0;")
         text = replace_once(text, "One World Software · protótipo independente", "One World Software · Android Alpha")
-        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.10 · Stronghold · jogo offline")
+        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.11 · Stronghold · jogo offline")
         text = replace_once(text, "Diagnóstico [F3]", "Diagnóstico de desempenho")
         text = replace_once(text, "O progresso é local a este navegador e origem. Limpar os dados do site pode apagar a jornada.", "A jornada está armazenada neste aparelho. Exporte seu save antes de desinstalar ou limpar os dados do aplicativo.")
         text = replace_once(text, "Progresso salvo neste navegador.", "Progresso salvo neste aparelho.")
@@ -123,6 +123,12 @@ window.__outlandMobileBack = function(){
         # GFX-M01: Android-only material and water refinement on the locked upstream.
         text = replace_once(text, "gl.uniform1f(U.uWaterQuality,quality==='ultra'?2:quality==='high'?1:0);", "const enhancedMobile=quality==='mobile'&&mobilePreferences.get().power!=='economy';gl.uniform1f(U.uWaterQuality,quality==='ultra'?2:quality==='high'||quality==='medium'?1:enhancedMobile?.75:0);")
         text = replace_once(text, "gl.uniform1f(U.uDetail,normalReady?(quality==='ultra'||quality==='high'?2:quality==='medium'?1:0):0);", "gl.uniform1f(U.uDetail,normalReady?(quality==='ultra'||quality==='high'?2:quality==='medium'?1:enhancedMobile?.75:0):0);")
+        # GFX-M02: bounded cosmetic environmental events, on the Android adapter only.
+        text = replace_once(text, "mobileFeedback('gather');mobileAudio.cue(id==='wood'?'wood':id==='stone'?'stone':'leaf');save(true);return true}", "mobileFeedback('gather');mobileAudio.cue(id==='wood'?'wood':id==='stone'?'stone':'leaf');environmentFX.burst('gather',e.x,ground(e.x,e.z)+.35,e.z,id);save(true);return true}")
+        text = replace_once(text, "toast(ITEMS[id].name+' construído.');save(true);", "toast(ITEMS[id].name+' construído.');environmentFX.burst('build',x,ground(x,z)+.12,z);save(true);")
+        text = replace_once(text, "player.vy-=18*dt;player.y+=player.vy*dt;", "const fxWasGrounded=player.grounded;player.vy-=18*dt;const fxLandingSpeed=player.vy;player.y+=player.vy*dt;")
+        text = replace_once(text, "else player.grounded=false;environmentFX.update(dt,", "else player.grounded=false;if(!fxWasGrounded&&player.grounded&&fxLandingSpeed< -3)environmentFX.burst('land',player.x,player.y+.06,player.z);environmentFX.update(dt,")
+        text = replace_once(text, "const {daylight,fog,sunWarm,sunEnergy,lightDir:sunDir,exposure}=lighting,far=presets[quality].far;", "if(quality!=='potato'&&mobilePreferences.get().power!=='economy'&&!interior)atmosphere.mist*=1+.15*lighting.sunWarm+.10*lighting.storm;const {daylight,fog,sunWarm,sunEnergy,lightDir:sunDir,exposure}=lighting,far=presets[quality].far;")
         runtime.write_text(text, encoding="utf-8")
         shader_path = engine / "engine/materials/terrain.glsl"
         shader_text = shader_path.read_text(encoding="utf-8")
@@ -142,6 +148,17 @@ window.__outlandMobileBack = function(){
         shader_text = replace_once(shader_text, "if(uDetail>1.5&&vDist<12.){vec2 atlasUV=", "if(uDetail>.5&&vDist<(uDetail>1.5?12.:7.)){vec2 atlasUV=")
         shader_text = replace_once(shader_text, "str*(1.-smoothstep(5.,12.,vDist))", "str*(1.-smoothstep(uDetail>1.5?5.:2.,uDetail>1.5?12.:7.,vDist))*(uDetail>1.5?1.:.58)")
         shader_path.write_text(shader_text, encoding="utf-8")
+        fx_path = engine / "engine/renderer/environment-fx.js"
+        fx_text = fx_path.read_text(encoding="utf-8")
+        fx_text = replace_once(fx_text, "let leafSource=null,covered=false,lastDrawn=0;", "let leafSource=null,covered=false,lastDrawn=0,burstCount=0,rainClock=0;")
+        fx_text = replace_once(fx_text, "sourceClock=fireClock=ambientClock=stepDistance=mistClock=0;lastDrawn=0;", "sourceClock=fireClock=ambientClock=stepDistance=mistClock=rainClock=0;lastDrawn=burstCount=0;")
+        fx_text = replace_once(fx_text, " function roofCover(){", " // Mobile additions reuse the existing fixed pool and cosmetic RNG only.\n function enhanced(){return quality!=='potato'&&mobilePreferences.get().power!=='economy';}\n function burst(kind,x,y,z,material){\n   if(failed||mode!=='play'||!enhanced()||!['gather','build','land'].includes(kind))return;\n   if(![x,y,z].every(Number.isFinite)||Math.hypot(x-player.x,z-player.z)>24)return;\n   const wet=kind==='land'&&(height(x,z)<.25||riverWet(x,z)&&!bridgeAt(x,z));\n   const leaf=kind==='gather'&&(material!=='wood'&&material!=='stone');\n   const limit=Math.min(quality==='mobile'?4:6,Math.max(0,budget().limit-active.length-6));\n   for(let i=0;i<limit;i++){\n     const a=range(0,TAU),speed=range(.18,.65),dx=Math.cos(a),dz=Math.sin(a);\n     if(wet)spawn(4,x+dx*.12,y+.05,z+dz*.12,.40,range(.025,.05),dx*speed,range(.55,1.05),dz*speed,.62);\n     else if(leaf)spawn(2,x+dx*.12,y+.15,z+dz*.12,range(.65,1.1),range(.025,.06),dx*speed,range(.10,.38),dz*speed,.75);\n     else if(weatherIntensity<.45)spawn(3,x+dx*.10,y+.05,z+dz*.10,range(.38,.78),range(.065,.14),dx*speed,range(.08,.28),dz*speed,.28);\n   }\n   burstCount++;\n }\n function roofCover(){")
+        fx_text = replace_once(fx_text, "   mistClock-=dt;", "   rainClock-=dt;\n   if(rainClock<=0){\n     rainClock=.28;\n     if(enhanced()&&!covered&&weatherIntensity>.24&&active.length<cfg.limit-6){\n       const a=range(0,TAU),r=range(1.5,6.0),x=player.x+Math.cos(a)*r,z=player.z+Math.sin(a)*r;\n       const y=ground(x,z);\n       // Cosmetic droplets; skip points with a nearby roof when cover is uncertain.\n       if(Math.abs(y-player.y)<1.6&&Math.abs(y-height(x,z))<.20){\n         spawn(4,x,y+.045,z,.32,range(.018,.035),range(-.16,.16),range(.35,.65),range(-.16,.16),.43*weatherIntensity);\n       }\n     }\n   }\n   mistClock-=dt;")
+        fx_text = replace_once(fx_text, "if(!covered&&cfg.limit>=80&&(weatherIntensity>.35||clock>4.7&&clock<8.2)){", "if(!covered&&(cfg.limit>=80||enhanced()&&cfg.limit>=48)&&active.length<cfg.limit-6&&(weatherIntensity>.35||clock>4.7&&clock<8.2)){")
+        fx_text = replace_once(fx_text, "return {reset,update,draw:drawBatch,", "return {reset,update,burst,draw:drawBatch,")
+        fx_text = replace_once(fx_text, "stats:()=>({active:active.length,", "stats:()=>({bursts:burstCount,active:active.length,")
+        fx_path.write_text(fx_text, encoding="utf-8")
+        run("node", str(ROOT / "tests/mobile-environment.cjs"), str(fx_path))
         run("node", str(ROOT / "tests/mobile-scope.cjs"), str(runtime))
         shell = engine / "game/shell.html"
         html = shell.read_text(encoding="utf-8")
@@ -183,7 +200,7 @@ window.__outlandMobileBack = function(){
         (args.output / "index.html").write_bytes(payload)
         (args.output / "engine-build.json").write_text(json.dumps({
             "commit": commit, "html_sha256": hashlib.sha256(payload).hexdigest(),
-            "mission": LOCK["mission"], "mobile_adapter": 10, "mobile_ui": "M02.01-M02.08", "mobile_polish": "M03.01-M03.08", "mobile_version": "0.21.0-alpha-mobile.10", "mobile_crafting": "M04.01-M04.06", "mobile_graphics": "GFX-M01"
+            "mission": LOCK["mission"], "mobile_adapter": 11, "mobile_ui": "M02.01-M02.08", "mobile_polish": "M03.01-M03.08", "mobile_version": "0.21.0-alpha-mobile.11", "mobile_crafting": "M04.01-M04.06", "mobile_graphics": "GFX-M01+ENV-M01"
         }, indent=2) + "\n", encoding="utf-8")
         print("Android offline engine:", commit, len(payload), "bytes")
 

@@ -41,3 +41,7 @@ Bolsa categorizada, busca e filtro de itens em estoque, seis atalhos configuráv
 ## GFX-M01 — Mobile material refinement (mobile.10 experimental)
 
 Android-only shader adaptations on the unchanged engine lock: close terrain normal detail (one dominant texture sample in Mobile), near architecture and clothing relief, and nearby water ripples/caustics. Economy and Potato retain their lightweight paths. Real shadow maps remain on Medium/High/Ultra. No new assets or gameplay changes. See [GFX-M01](docs/GFX-M01.md). Build and real-device visual/performance validation pending.
+
+## ENV-M01 — Living environment (mobile.11 experimental)
+
+Adds bounded cosmetic bursts on successful collection/construction and landing, nearby rain droplets, additional low mist in Mobile and subtle weather-linked atmospheric depth. Reuses existing day/night, weather, wind, lighting and fixed particle pool. No new physics, world rules, assets or dependencies. See [ENV-M01](docs/ENV-M01.md). Build and device validation pending.
