@@ -2,6 +2,11 @@ package com.oneworldsoftware.outland;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.ActivityManager;
+import android.os.Debug;
+import android.widget.FrameLayout;
+import android.view.Gravity;
+import org.json.JSONObject;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -29,6 +34,7 @@ public final class MainActivity extends Activity {
     private static final String URL = "https://appassets.androidplatform.net/assets/index.html";
     private static final int IMPORT = 41, EXPORT = 42, MAX_EXPORT = 6 * 1024 * 1024;
     private WebView game;
+    private TextView loading;
     private ValueCallback<Uri[]> picker;
     private byte[] pendingExport;
     private boolean foreground;
@@ -61,7 +67,13 @@ public final class MainActivity extends Activity {
     private void openGame() {
         game = new WebView(this);
         game.setBackgroundColor(Color.rgb(17,26,25));
-        setContentView(game);
+        FrameLayout root=new FrameLayout(this);
+        root.addView(game,new FrameLayout.LayoutParams(-1,-1));
+        loading=new TextView(this);
+        loading.setText("OUTLAND\nPreparando o mundo...");
+        loading.setTextColor(Color.rgb(228,207,158));loading.setTextSize(23);
+        loading.setGravity(Gravity.CENTER);loading.setBackgroundColor(Color.rgb(21,37,31));
+        root.addView(loading,new FrameLayout.LayoutParams(-1,-1));setContentView(root);
         WebView.setWebContentsDebuggingEnabled(false);
         WebSettings s = game.getSettings();
         s.setJavaScriptEnabled(true);
@@ -97,7 +109,7 @@ public final class MainActivity extends Activity {
                 }
             }
             @Override public void onPageFinished(WebView view, String url) {
-                if (URL.equals(url) && view==game) {safeBoot=false;lifecycle(foreground);}
+                if (URL.equals(url) && view==game) {if(loading!=null)loading.setVisibility(View.GONE);safeBoot=false;lifecycle(foreground);}
             }
             @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
                 Log.e(TAG,"WebView renderer stopped; crash="+detail.didCrash());
@@ -166,6 +178,23 @@ public final class MainActivity extends Activity {
     }
 
     private final class SaveExport {
+        @JavascriptInterface public String diagnosticInfo() {
+            try {
+                ActivityManager am=(ActivityManager)getSystemService(ACTIVITY_SERVICE);
+                ActivityManager.MemoryInfo mem=new ActivityManager.MemoryInfo();
+                if(am!=null)am.getMemoryInfo(mem);
+                JSONObject j=new JSONObject();
+                j.put("androidSdk",Build.VERSION.SDK_INT);
+                android.content.pm.PackageInfo web=WebView.getCurrentWebViewPackage();
+                if(web!=null)j.put("webViewVersion",web.versionName);
+                j.put("systemAvailableBytes",mem.availMem);
+                j.put("systemTotalBytes",mem.totalMem);
+                j.put("lowMemory",mem.lowMemory);
+                j.put("appNativeHeapBytes",Debug.getNativeHeapAllocatedSize());
+                return j.toString();
+            }catch(Exception e){return "{}";}
+        }
+
         @JavascriptInterface public void haptic(String kind) {
             final int duration;
             if ("hit".equals(kind)) duration=24;
@@ -189,7 +218,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void exportJson(String name, String json) {
             // Only the bundled trusted page may navigate in this WebView.
             if (json==null || json.length()>MAX_EXPORT ||
-                !("outland-save.json".equals(name)||"outland-recovery-raw.json".equals(name))) return;
+                !("outland-save.json".equals(name)||"outland-recovery-raw.json".equals(name)||"outland-diagnostics.json".equals(name))) return;
             byte[] bytes=json.getBytes(StandardCharsets.UTF_8);
             if(bytes.length>MAX_EXPORT)return;
             runOnUiThread(()->{
@@ -217,7 +246,7 @@ public final class MainActivity extends Activity {
                 new Thread(()->{
                     try(OutputStream out=getContentResolver().openOutputStream(destination,"wt")){
                         if(out==null)throw new IOException("No output stream");
-                        out.write(bytes);out.flush();runOnUiThread(()->notifyUser("Partida exportada."));
+                        out.write(bytes);out.flush();runOnUiThread(()->notifyUser("Arquivo exportado."));
                     }catch(IOException|SecurityException e){runOnUiThread(()->notifyUser("Falha ao exportar partida."));}
                 },"outland-save-export").start();
             }

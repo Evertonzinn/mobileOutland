@@ -7,7 +7,7 @@ const idx=source.indexOf(marker);
 assert.ok(idx>0&&idx===source.lastIndexOf(marker),'runtime marker');
 const prefix=source.slice(0,idx);
 const opening=prefix.indexOf('try{\n');
-for(const declaration of ['const mobilePreferences=','function mobileUpdateStats(','const mobileControlLayout=']){
+for(const declaration of ['const mobilePreferences=','function mobileUpdateStats(','const mobileControlLayout=','const mobileAudio=','function mobileDiagnosticReport(']){
  const i=prefix.indexOf(declaration);assert.ok(opening>=0&&i>opening,'mobile module must be inside core try: '+declaration);
 }
 const elements=new Map(),storage=new Map(),classes=new Set();
@@ -38,6 +38,12 @@ mobilePreferences.set({power:'economy'});
 mobileApplyPreferences();
 if(resolutionScale!==.82||mobileTarget()!==30)throw Error('settings scope');
 mobileControlLayout.init();
+mobilePreferences.set({effects:0,ambient:100});
+if(mobilePreferences.get().effects!==0||mobilePreferences.get().ambient!==100)throw Error('audio preferences');
+mobilePreferences.set({effects:-1,ambient:101});
+if(mobilePreferences.get().effects!==0||mobilePreferences.get().ambient!==100)throw Error('invalid volume');
+mobileAudio.quiet();mobileAudio.tick(1000);mobileAudio.cue('hit');
+if(mobileAudio.stats().voices!==0)throw Error('audio must not initialize before gesture');
 window.scopePassed=true;
 }catch(e){throw e}})();`;
 vm.runInNewContext(prefix+stub,sandbox,{timeout:3000});

@@ -1,13 +1,27 @@
 plugins { id 'com.android.application' }
+// Release is opt-in and never uses the debug key implicitly.
+def releaseVars = ['OUTLAND_RELEASE_KEYSTORE','OUTLAND_RELEASE_STORE_PASSWORD','OUTLAND_RELEASE_ALIAS','OUTLAND_RELEASE_KEY_PASSWORD']
+def releaseReady = releaseVars.every { System.getenv(it) }
 android {
+    if (releaseReady) {
+        signingConfigs {
+            release {
+                storeFile file(System.getenv('OUTLAND_RELEASE_KEYSTORE'))
+                storePassword System.getenv('OUTLAND_RELEASE_STORE_PASSWORD')
+                keyAlias System.getenv('OUTLAND_RELEASE_ALIAS')
+                keyPassword System.getenv('OUTLAND_RELEASE_KEY_PASSWORD')
+            }
+        }
+        buildTypes { release { signingConfig signingConfigs.release } }
+    }
     namespace 'com.oneworldsoftware.outland'
     compileSdk 35
     defaultConfig {
         applicationId 'com.oneworldsoftware.outland'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName '0.21.0-alpha-mobile.6'
+        versionCode 7
+        versionName '0.21.0-alpha-mobile.7'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -21,7 +35,14 @@ tasks.register('prepareGame', Exec) {
     workingDir rootProject.projectDir
     commandLine 'python3', 'scripts/prepare_game.py', '--output',
         layout.buildDirectory.dir('generated/outlandAssets').get().asFile.absolutePath
-    inputs.files(rootProject.file('engine.lock.json'), rootProject.file('scripts/prepare_game.py'), rootProject.file('mobile/ui.css'), rootProject.file('mobile/preferences.js'), rootProject.file('mobile/performance.js'), rootProject.file('mobile/control-layout.js'), rootProject.file('tests/mobile-scope.cjs'))
+    inputs.files(rootProject.file('engine.lock.json'), rootProject.file('scripts/prepare_game.py'), rootProject.file('mobile/ui.css'), rootProject.file('mobile/preferences.js'), rootProject.file('mobile/performance.js'), rootProject.file('mobile/control-layout.js'), rootProject.file('tests/mobile-scope.cjs'), rootProject.file('mobile/audio.js'), rootProject.file('mobile/diagnostics.js'))
     outputs.dir(layout.buildDirectory.dir('generated/outlandAssets'))
 }
 tasks.named('preBuild').configure { dependsOn tasks.named('prepareGame') }
+
+// Never accidentally distribute an unsigned release via the local release tasks.
+tasks.configureEach { task ->
+    if (task.name in ['assembleRelease','bundleRelease','packageRelease','signReleaseBundle']) {
+        task.doFirst { if (!releaseReady) throw new GradleException('Release signing requires all OUTLAND_RELEASE_* variables.') }
+    }
+}

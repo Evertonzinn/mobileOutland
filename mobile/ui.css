@@ -140,3 +140,11 @@ body.touchmode[data-control-size=large]{--m-key:clamp(44px,14.5vh,62px);--m-joy:
 .mobile-layout-editor .layout-attack{background:#78562f;border-color:#e8bc72}
 .mobile-layout-editor .layout-conflict{border:2px solid #ffad91;background:#733c31}
 .touchmode #mobile-layout{grid-column:1/-1}
+
+/* M03.05–07 */
+.touchmode .mobile-settings input[type=range]{width:100%;min-height:36px;accent-color:#d5ad70}
+#mobile-loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#15251f;color:#e4cf9e;text-align:center}
+#mobile-loading[hidden]{display:none}
+#mobile-loading small{font-size:10px;letter-spacing:.2em}
+#mobile-loading h1{font:400 clamp(36px,13vh,76px) Georgia,serif;letter-spacing:.12em;margin:12px}
+#mobile-loading p{font-size:13px;color:#b9c7af}
