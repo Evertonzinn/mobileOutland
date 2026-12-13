@@ -28,3 +28,6 @@ M01.01–M01.05: projeto, empacotamento, touch, ciclo de vida, saves e perfil gr
 ## Distribuição direta via Netlify
 
 Importe este repositório no Netlify, branch main. O netlify.toml define `bash scripts/build-netlify.sh` e publish directory `netlify-dist`. O build baixa ferramentas oficiais verificadas, compila e valida assinatura, integridade e engine SHA do APK; só então publica a página de download. Não arraste o código-fonte no modo estático. A integração Git deve executar o build primeiro. Requer rede, espaço e tempo de build suficientes no Netlify; não há garantia de sucesso nesse ambiente até executar. Para upload manual, execute o mesmo script em Linux ou compile com SDK/Gradle já configurados e rode `bash scripts/package-netlify.sh`; envie somente a pasta netlify-dist. Configure OUTLAND_DEBUG_KEYSTORE_BASE64 como variável secreta de build para manter a assinatura entre builds; sem ela a chave debug pode mudar. Não publique chave privada. O site é um distribuidor estático, não executa o jogo nem instala automaticamente o APK.
+
+### Correção mobile.6
+Corrige `clamp is not defined` na inicialização do Android, movendo os módulos mobile para o mesmo escopo lexical do motor. O build inclui teste Node de regressão com DOM simulado. Atualize com a mesma chave de assinatura, sem desinstalar.

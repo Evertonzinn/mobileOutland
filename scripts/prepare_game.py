@@ -65,7 +65,7 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');dirty=true", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');dirty=true")
         text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');saveClock=0;", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');saveClock=0;")
         text = replace_once(text, "One World Software · protótipo independente", "One World Software · Android Alpha")
-        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.5 · Stronghold · jogo offline")
+        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.6 · Stronghold · jogo offline")
         text = replace_once(text, "Diagnóstico [F3]", "Diagnóstico de desempenho")
         text = replace_once(text, "O progresso é local a este navegador e origem. Limpar os dados do site pode apagar a jornada.", "A jornada está armazenada neste aparelho. Exporte seu save antes de desinstalar ou limpar os dados do aplicativo.")
         text = replace_once(text, "Progresso salvo neste navegador.", "Progresso salvo neste aparelho.")
@@ -87,7 +87,11 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "clearInput();frameGovernor.reset();last=performance.now();\n if(!active", "clearInput();frameGovernor.reset();last=performance.now();mobileLastRender=mobileNextRender=mobileSlowSince=0;\n if(!active")
         text = replace_once(text, "window.__outland={graphics:", "window.__outland={mobile:()=>({preferences:mobilePreferences.get(),effectiveQuality:quality,targetFPS:mobileTarget(),fallbacks:mobileFallbacks,scale:resolutionScale,visual:mobileVisualStats()}),graphics:")
         text = replace_once(text, "let governorPlaying=false;\nfunction loop(t){\n if(contextLost)return;\n if(window.__outlandMobileBackground){last=t;requestAnimationFrame(loop);return;}\n const rawDt=Math.max(1,t-last),dt=Math.min(.05,rawDt/1000);\n if(rawDt<=250)meter.sample(rawDt);\n meter.begin();last=t;frame++;\n const playing=mode==='play';\n if(playing!==governorPlaying){frameGovernor.reset();governorPlaying=playing;}\n if(playing&&!document.hidden){\n   const next=frameGovernor.sample(rawDt,presets[quality].target,resolutionScale);\n   if(next!==resolutionScale){resolutionScale=next;frameGovernor.changedScale();resize();}\n   update(dt);\n }\n render();hudClock+=dt;\n if(hudClock>.12){hudClock=0;updateHUD();minimap();updateActorHUD();}\n if(diagnostics&&frame%15===0)updateDiagnostics();\n requestAnimationFrame(loop);\n}\ndocument.addEventListener('visibilitychange',()=>{frameGovernor.reset();last=performance.now();});\n", "// Render pacing independent of simulation. No catch-up rendering bursts.\nfunction loop(t){\n if(contextLost)return;\n const rawDt=Math.max(1,t-last),dt=Math.min(.05,rawDt/1000);last=t;\n const playing=mode==='play',background=window.__outlandMobileBackground||document.hidden;\n if(background){mobileLastRender=mobileNextRender=0;requestAnimationFrame(loop);return;}\n if(mode!==mobileLastMode){\n   mobileLastMode=mode;frameGovernor.reset();mobileSlowSince=0;mobileLastRender=mobileNextRender=0;\n }\n if(playing)update(dt);\n const active=mode==='play',interval=1000/(active?mobileTarget():12);\n if(!mobileNextRender||t>=mobileNextRender-1.5){\n   const ms=mobileLastRender?t-mobileLastRender:0;\n   mobileLastRender=t;\n   mobileNextRender=mobileNextRender&&t-mobileNextRender<interval?mobileNextRender+interval:t+interval;\n   // Preserve phase on small scheduling delays, but never catch up after a stall.\n   if(active&&ms>0){\n     if(ms<=250)meter.sample(ms);\n     mobileAdapt(t,ms);\n   }\n   meter.begin();frame++;render();\n   if(active)mobileRefreshMap(t);\n   if(diagnostics&&frame%15===0)updateDiagnostics();\n }\n hudClock+=dt;\n if(hudClock>(active?.12:.25)){hudClock=0;updateHUD();if(active){updateActorHUD();}}\n requestAnimationFrame(loop);\n}\ndocument.addEventListener('visibilitychange',()=>{frameGovernor.reset();last=performance.now();mobileLastRender=mobileNextRender=mobileSlowSince=0;});\n")
-        text = replace_once(text, "(()=>{'use strict';", "(()=>{'use strict';\n" + (ROOT / "mobile/preferences.js").read_text(encoding="utf-8") + "\n" + (ROOT / "mobile/performance.js").read_text(encoding="utf-8") + "\n" + (ROOT / "mobile/control-layout.js").read_text(encoding="utf-8") + "\n")
+        # The core declares its private state inside try{} in strict mode.
+        # All mobile functions must close over that same lexical block.
+        marker = "try{\nconst meter=OutlandPerformance.meter(gl),presets=OutlandPerformance.presets;"
+        modules = "\n".join((ROOT / "mobile" / name).read_text(encoding="utf-8") for name in ("preferences.js", "performance.js", "control-layout.js"))
+        text = replace_once(text, marker, "try{\n" + modules + "\nconst meter=OutlandPerformance.meter(gl),presets=OutlandPerformance.presets;")
         text = replace_once(text, "$('#stats').innerHTML=[['♥','hp','hp'],['ϟ','st','st'],['●','food','food'],['◉','water','water']].map(([symbol,k,c])=>`<div class=\"stat\"><span>${symbol}</span><div class=\"track\"><i class=\"${c}\" style=\"width:${player[k]}%\"></i></div><span>${Math.ceil(player[k])}</span></div>`).join('');", "mobileUpdateStats();")
         text = replace_once(text, "c.fillStyle='#72906b';for(const e of entities){if(e.dead||Math.abs(e.x-player.x)>95||Math.abs(e.z-player.z)>95)", "c.fillStyle='#72906b';for(const e of mobileMapEntities()){if(e.dead||Math.abs(e.x-player.x)>95||Math.abs(e.z-player.z)>95)")
         text = replace_once(text, "function sound(kind){try{", "function sound(kind){mobileFeedback(kind);try{")
@@ -99,6 +103,7 @@ window.__outlandMobileBack = function(){
         text = replace_once(text, "visual:mobileVisualStats()}),graphics:", "visual:mobileVisualStats(),layout:mobileControlLayout.stats()}),graphics:")
         text = replace_once(text, anchor, "mobileControlLayout.init();\n" + anchor)
         runtime.write_text(text, encoding="utf-8")
+        run("node", str(ROOT / "tests/mobile-scope.cjs"), str(runtime))
         shell = engine / "game/shell.html"
         html = shell.read_text(encoding="utf-8")
         html = replace_once(html, "OUTLAND / CHAPTER I / 0.20.0", "OUTLAND / MOBILE ALPHA")
@@ -137,7 +142,7 @@ window.__outlandMobileBack = function(){
         (args.output / "index.html").write_bytes(payload)
         (args.output / "engine-build.json").write_text(json.dumps({
             "commit": commit, "html_sha256": hashlib.sha256(payload).hexdigest(),
-            "mission": LOCK["mission"], "mobile_adapter": 5, "mobile_ui": "M02.01-M02.08", "mobile_polish": "M03.01-M03.04", "mobile_version": "0.21.0-alpha-mobile.5"
+            "mission": LOCK["mission"], "mobile_adapter": 6, "mobile_ui": "M02.01-M02.08", "mobile_polish": "M03.01-M03.04", "mobile_version": "0.21.0-alpha-mobile.6"
         }, indent=2) + "\n", encoding="utf-8")
         print("Android offline engine:", commit, len(payload), "bytes")
 

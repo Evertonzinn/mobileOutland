@@ -1,0 +1,45 @@
+// Exercise the actual adapted runtime prefix with the same lexical scope.
+// No WebGL or browser required; this is NOT a full engine boot test.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync(process.argv[2],'utf8');
+const marker='const meter=OutlandPerformance.meter(gl),presets=OutlandPerformance.presets;';
+const idx=source.indexOf(marker);
+assert.ok(idx>0&&idx===source.lastIndexOf(marker),'runtime marker');
+const prefix=source.slice(0,idx);
+const opening=prefix.indexOf('try{\n');
+for(const declaration of ['const mobilePreferences=','function mobileUpdateStats(','const mobileControlLayout=']){
+ const i=prefix.indexOf(declaration);assert.ok(opening>=0&&i>opening,'mobile module must be inside core try: '+declaration);
+}
+const elements=new Map(),storage=new Map(),classes=new Set();
+function element(){
+ return {style:{removeProperty(k){delete this[k]}},dataset:{},children:[],classList:{
+ add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)
+ },append(...children){this.children.push(...children)},replaceChildren(...children){this.children=children},
+ addEventListener(){},getContext(){return {}},textContent:''};
+}
+function get(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);}
+const doc={body:element(),querySelector:get,getElementById:get,createElement:element,createDocumentFragment:element,hidden:false};
+const sandbox={document:doc,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},console,MutationObserver:class{observe(){}},addEventListener(){}};
+sandbox.window=sandbox;
+const stub=`
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const player={hp:77.2,st:50,food:105,water:-2,x:0,z:0};
+const CS=32,key=(x,z)=>x+','+z,chunks=new Map([['0,0',{entities:[{id:'near'}]}]]);
+const presets={mobile:{target:30}};let quality='mobile',resolutionScale=1,mode='play';
+const frameGovernor={reset(){}};
+let mapCalls=0;function minimap(){mapCalls++;}function resize(){}function clearInput(){}
+mobileUpdateStats();
+if(mobileStatusRows.map(r=>r.label.textContent).join(',')!=='78,50,100,0')throw Error('HUD values');
+mobileUpdateStats();
+if([...mobileMapEntities()].map(e=>e.id).join(',')!=='near')throw Error('map scope');
+mobileRefreshMap(1000);mobileRefreshMap(1050);
+if(mapCalls!==1)throw Error('minimap pacing');
+mobilePreferences.set({power:'economy'});
+mobileApplyPreferences();
+if(resolutionScale!==.82||mobileTarget()!==30)throw Error('settings scope');
+mobileControlLayout.init();
+window.scopePassed=true;
+}catch(e){throw e}})();`;
+vm.runInNewContext(prefix+stub,sandbox,{timeout:3000});
+assert.equal(sandbox.scopePassed,true);
+console.log('PASS: mobile lexical scope, HUD, minimap, preferences and layout initialization (mocked DOM)');
