@@ -60,6 +60,20 @@ window.__outlandMobileBack = function(){
 };
 """
         text = replace_once(text, anchor, adapter + anchor)
+        text = replace_once(text, "function renderPanel(type){let p=$('#panel');", "function renderPanel(type){let p=$('#panel');p.dataset.view=type;p.scrollTop=0;")
+        text = replace_once(text, "mode=type;clearInput();updateActorHUD();$('#overlay').classList.add('show');", "mode=type;document.body.classList.add('mobile-menu-open');clearInput();updateActorHUD();$('#overlay').classList.add('show');")
+        text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');dirty=true", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');dirty=true")
+        text = replace_once(text, "mode='play';$('#overlay').classList.remove('show');saveClock=0;", "mode='play';document.body.classList.remove('mobile-menu-open');$('#overlay').classList.remove('show');saveClock=0;")
+        text = replace_once(text, "One World Software · protótipo independente", "One World Software · Android Alpha")
+        text = replace_once(text, "Alpha 0.21.0-dev.1 — Stronghold · muralhas de pedra · construção manual · sem downloads adicionais.", "0.21.0-alpha-mobile.2 · Stronghold · jogo offline")
+        text = replace_once(text, "Diagnóstico [F3]", "Diagnóstico de desempenho")
+        text = replace_once(text, "O progresso é local a este navegador e origem. Limpar os dados do site pode apagar a jornada.", "A jornada está armazenada neste aparelho. Exporte seu save antes de desinstalar ou limpar os dados do aplicativo.")
+        text = replace_once(text, "Progresso salvo neste navegador.", "Progresso salvo neste aparelho.")
+        text = replace_once(text, "<span class=\"n\">${i+1}</span>", "")
+        text = replace_once(text, "<div class=\"eyebrow\">OUTLAND / ${type.toUpperCase()}</div>", "<div class=\"eyebrow\">OUTLAND · ANDROID</div>")
+        text = replace_once(text, "<button class=\"close\" id=\"close\">Fechar</button>", "<button class=\"close\" id=\"close\" aria-label=\"Voltar ao jogo\">Voltar</button>")
+        text = replace_once(text, "<button class=\"secondary\" id=\"quality\">Gráficos:", "<button class=\"secondary\" id=\"quality\">Qualidade gráfica:")
+        text = replace_once(text, "<div class=\"menuActions\"><button class=\"primary\" id=\"newgame\">Nova jornada</button><button class=\"secondary\" id=\"continue\" ${readSave()?'':'disabled'}>Continuar jornada</button></div>", "<div class=\"menuActions\"><button class=\"primary\" id=\"continue\" ${readSave()?'':'disabled'}>Continuar jornada</button><button class=\"secondary\" id=\"newgame\">Nova jornada</button></div>")
         runtime.write_text(text, encoding="utf-8")
         shell = engine / "game/shell.html"
         html = shell.read_text(encoding="utf-8")
@@ -69,6 +83,17 @@ window.__outlandMobileBack = function(){
 .touchmode button{touch-action:manipulation}
 .touchmode .panel{overscroll-behavior:contain;touch-action:pan-y}
 </style></head>""")
+        html = replace_once(html, "<body><canvas id=\"game\"", "<body class=\"mobile-menu-open\"><canvas id=\"game\"")
+        html = replace_once(html, "▦ Inventário [E]", "▦ <span>Bolsa</span>")
+        html = replace_once(html, "⚒ Fabricação [C]", "⚒ <span>Criar</span>")
+        html = replace_once(html, "◇ Diário [J]", "◇ <span>Diário</span>")
+        html = replace_once(html, "Ⅱ Menu [Esc]", "Ⅱ <span>Pausa</span>")
+        html = replace_once(html, "Girar 90 graus (T)", "Girar 90 graus")
+        html = replace_once(html, "aria-label=\"Defender ou parry no timing\"", "aria-label=\"Manter pressionado para defender\"")
+        html = replace_once(html, "<div id=\"joystick\" class=\"joystick\">", "<div id=\"joystick\" class=\"joystick\" aria-label=\"Controle de movimento\">")
+        html = replace_once(html, "<div class=\"actions\"><button", "<div class=\"actions\" aria-label=\"Comandos de jogo\"><button")
+        html = replace_once(html, "Se WebGL estiver indisponível, use um navegador compatível. Se houver erro de shader, informe a mensagem acima.", "Se o motor não iniciar, atualize o Android System WebView. Informe a mensagem acima para diagnóstico.")
+        html = replace_once(html, "</style></head>", (ROOT / "mobile/ui.css").read_text(encoding="utf-8") + "\n</style></head>")
         shell.write_text(html, encoding="utf-8")
         run("python3", "tools/build.py", cwd=engine)
         run("python3", "tools/build.py", "--check", cwd=engine)
@@ -87,7 +112,7 @@ window.__outlandMobileBack = function(){
         (args.output / "index.html").write_bytes(payload)
         (args.output / "engine-build.json").write_text(json.dumps({
             "commit": commit, "html_sha256": hashlib.sha256(payload).hexdigest(),
-            "mission": LOCK["mission"], "mobile_adapter": 1
+            "mission": LOCK["mission"], "mobile_adapter": 2, "mobile_ui": "M02.01-M02.04"
         }, indent=2) + "\n", encoding="utf-8")
         print("Android offline engine:", commit, len(payload), "bytes")
 
