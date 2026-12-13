@@ -5,6 +5,7 @@ const ctx=vm.createContext({
  weatherIntensity:0,clock:12,mounted:false,TAU:Math.PI*2,
  rng:()=>()=>.5, height:()=>1, ground:()=>1,riverWet:()=>false,bridgeAt:()=>false,
  cryptInside:()=>false,chunks:new Map(),key:()=>'',CS:16,TORCHES:[],built:[],
+ RIVER:{fall:1000},riverX:()=>1000,riverLevel:()=>1,
  dist:()=>0, mobilePreferences:{get:()=>({power:ctx.power})},
  OutlandPerformance:{environmentFXPresets:{mobile:{limit:48,emitters:3,ambient:.55},potato:{limit:24,emitters:2,ambient:.35}}}
 });
